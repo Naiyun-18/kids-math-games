@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>我们来数数 - 幼儿数学启蒙</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  
+  body {
+    font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: linear-gradient(135deg, #fce4ec 0%, #e8eaf6 50%, #e0f7fa 100%);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  
+  #app {
+    width: 100%;
+    height: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 14px;
+    position: relative;
+  }
+  
+  /* ========== Header ========== */
+  .header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 6px 0;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .header .level-text {
+    font-size: clamp(14px, 3vw, 20px);
+    font-weight: 700;
+    color: #5a3e1b;
+    white-space: nowrap;
+  }
+  .progress-dots {
+    display: flex;
+    flex-direction: row;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .progress-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ddd;
+    transition: background 0.2s ease;
+  }
+  .progress-dot.active { background: #ffd93d; }
+  
+  /* ========== Range Toggle ========== */
+  .toggle-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .toggle-wrap .toggle-label {
+    font-size: clamp(11px, 1.8vw, 15px);
+    color: #999;
+    white-space: nowrap;
+    font-weight: 500;
+    transition: color 0.3s;
+  }
+  .toggle-wrap .toggle-label.active {
+    color: #c0392b;
+    font-weight: 600;
+  }
+  .range-selector .toggle-slider {
+    background: #3498db;
+  }
+  .range-selector .toggle-switch input:checked + .toggle-slider {
+    background: #ff6b6b;
+  }
+  .range-selector .toggle-label.active:first-child {
+    color: #3498db;
+  }
+  .range-selector .toggle-label.active:last-child {
+    color: #ff6b6b;
+  }
+  .toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: #ccc;
+    border-radius: 24px;
+    transition: 0.3s;
+  }
+  .toggle-slider:before {
+    content: "";
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: 0.3s;
+  }
+  .toggle-switch input:checked + .toggle-slider { background: #ff6b6b; }
+  .toggle-switch input:checked + .toggle-slider:before { transform: translateX(20px); }
+
+  /* ========== Number Display (顶部局中) ========== */
+  .number-section {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 0;
+  }
+  .target-num {
+    color: #000;
+    font-size: clamp(60px, 16vw, 140px);
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  /* ========== Source Area (待拖动物品) ========== */
+  .source-area {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+  .source-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: clamp(8px, 1.5vw, 16px);
+    padding: 4px;
+    justify-items: center;
+    align-items: center;
+  }
+
+  /* ========== Main Content (中间弹性区) ========== */
+  .main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* ========== Target Area (放置区) ========== */
+  .target-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+  .target-box {
+    width: 100%;
+    max-width: 900px;
+    min-height: 180px;
+    background: rgba(255,255,255,0.9);
+    border: 4px dashed #ffa94d;
+    border-radius: 18px;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: clamp(10px, 2vw, 20px);
+    justify-items: center;
+    align-items: center;
+    align-content: start;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+  .target-box.drag-over {
+    border-color: #51cf66;
+    background: rgba(81,207,102,0.15);
+    transform: scale(1.02);
+  }
+  .target-placeholder {
+    grid-column: 1 / -1;
+    grid-row: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #bbb;
+    font-size: clamp(13px, 2.5vw, 16px);
+    gap: 6px;
+    pointer-events: none;
+  }
+
+  /* ========== Button Row ========== */
+  .button-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(40px, 12vw, 120px);
+    flex-shrink: 0;
+    padding: 4px 0;
+    margin-top: 0;
+  }
+  .confirm-btn {
+    width: clamp(100px, 22vw, 144px);
+    height: clamp(56px, 12vw, 80px);
+    border: none;
+    border-radius: 42px;
+    background: linear-gradient(135deg, #51cf66, #2b8a3e);
+    color: #fff;
+    font-size: clamp(26px, 6vw, 42px);
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(43,138,62,0.4);
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex-shrink: 0;
+    touch-action: manipulation;
+  }
+  .confirm-btn:active { transform: scale(0.92); }
+  .reset-btn {
+    width: clamp(100px, 22vw, 144px);
+    height: clamp(56px, 12vw, 80px);
+    border: none;
+    border-radius: 42px;
+    background: #adb5bd;
+    color: #fff;
+    font-size: clamp(26px, 6vw, 42px);
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex-shrink: 0;
+    touch-action: manipulation;
+  }
+  .reset-btn:active {
+    background: #868e96;
+    transform: scale(0.92);
+  }
+  .confirm-btn.shake {
+    animation: shake 0.4s ease;
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+  
+  /* ========== Items (Drag Sources + Drop Targets) ========== */
+  .item {
+    width: clamp(50px, 10vw, 96px);
+    height: clamp(50px, 10vw, 96px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(32px, 7vw, 58px);
+    background: rgba(255,255,255,0.7);
+    border-radius: 14px;
+    cursor: grab;
+    transition: transform 0.15s, opacity 0.15s, box-shadow 0.15s;
+    touch-action: none;
+    position: relative;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  .item:active { cursor: grabbing; }
+  .item.dragging { opacity: 0.35; transform: scale(0.85); }
+  .item.removed { opacity: 0.15; transform: scale(0.7); pointer-events: none; }
+  
+  .item .shape,
+  .drop-item .shape {
+    width: clamp(32px, 6vw, 56px);
+    height: clamp(32px, 6vw, 56px);
+    display: block;
+    flex-shrink: 0;
+  }
+  .item .shape.square-blue,
+  .drop-item .shape.square-blue {
+    background: #339af0;
+    border-radius: 4px;
+    border: 2px solid #1c7ed6;
+  }
+  .item .shape.circle-yellow,
+  .drop-item .shape.circle-yellow {
+    background: #ffd43b;
+    border-radius: 50%;
+    border: 2px solid #fab005;
+  }
+
+  /* ========== Drag Ghost ========== */
+  .drag-ghost {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1000;
+    width: clamp(50px, 10vw, 96px);
+    height: clamp(50px, 10vw, 96px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(32px, 7vw, 58px);
+    background: rgba(255,255,255,0.9);
+    border-radius: 14px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    transform: translate(-50%, -50%) scale(1.1);
+    transition: none;
+  }
+  .drag-ghost .shape {
+    width: clamp(32px, 6vw, 56px);
+    height: clamp(32px, 6vw, 56px);
+    display: block;
+  }
+  .drag-ghost .shape.square-blue {
+    background: #339af0;
+    border-radius: 4px;
+    border: 2px solid #1c7ed6;
+  }
+  .drag-ghost .shape.circle-yellow {
+    background: #ffd43b;
+    border-radius: 50%;
+    border: 2px solid #fab005;
+  }
+
+  /* ========== Dropped items in target ========== */
+  .drop-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(32px, 7vw, 58px);
+    background: #fff;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.1s;
+    touch-action: manipulation;
+    animation: popIn 0.25s ease;
+    position: relative;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+  .drop-item:active { transform: scale(0.85); opacity: 0.6; }
+  
+  @keyframes popIn {
+    0% { transform: scale(0); }
+    70% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+  
+  /* ========== Level Complete Overlay ========== */
+  .level-complete-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.3);
+    animation: fadeIn 0.3s ease;
+  }
+  .level-complete-overlay.show { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  
+  .level-complete-box {
+    background: #fff;
+    border-radius: 28px;
+    padding: 32px 40px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    animation: scaleIn 0.3s ease;
+  }
+  @keyframes scaleIn { from { transform: scale(0.5); } to { transform: scale(1); } }
+  .level-complete-box .check { font-size: 64px; }
+  .level-complete-box .text { font-size: 24px; font-weight: 700; color: #2b8a3e; margin-top: 8px; }
+  
+  /* ========== Game Complete ========== */
+  .game-complete {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: linear-gradient(135deg, #fff9c4, #fff3e0, #e8f5e9);
+    animation: fadeIn 0.6s ease;
+  }
+  .game-complete.show { display: flex; }
+  
+  .game-complete .victory-thumbsup {
+    font-size: clamp(60px, 16vw, 100px);
+    animation: thumbsBounce 1s infinite;
+  }
+  @keyframes thumbsBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  
+  .game-complete .victory-text {
+    font-size: clamp(34px, 8vw, 54px);
+    font-weight: 900;
+    color: #ff6b6b;
+    text-shadow: 2px 2px 0 #ffd93d;
+    letter-spacing: 6px;
+  }
+  
+  .game-complete .victory-sub {
+    font-size: clamp(16px, 3vw, 24px);
+    color: #888;
+    font-weight: 500;
+  }
+  
+  .game-complete .replay-btn {
+    margin-top: 12px;
+    padding: 14px 44px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #6bcb77, #2d9e3f);
+    color: #fff;
+    font-size: clamp(18px, 3vw, 24px);
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(43,158,63,.4);
+    transition: transform 0.15s;
+    touch-action: manipulation;
+    font-family: inherit;
+  }
+  .game-complete .replay-btn:active { transform: scale(0.95); }
+  
+  /* ========== Canvas for confetti ========== */
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 1999;
+    pointer-events: none;
+  }
+  
+  .star-particle {
+    position: fixed;
+    font-size: 26px;
+    pointer-events: none;
+    z-index: 2001;
+    animation: floatUp 1s ease forwards;
+  }
+  @keyframes floatUp {
+    from { transform: translateY(0) scale(1); opacity: 1; }
+    to   { transform: translateY(-180px) scale(.3); opacity: 0; }
+  }
+
+  /* ========== 手机竖屏适配 ========== */
+  @media (max-width: 480px) {
+    #app { padding: 4px 6px; }
+    .header { padding: 2px 0; }
+    .header-right { gap: 4px; }
+    .progress-dot { width: 8px; height: 8px; }
+    .toggle-switch { width: 36px; height: 20px; }
+    .toggle-slider:before { height: 14px; width: 14px; left: 3px; bottom: 3px; }
+    .toggle-switch input:checked + .toggle-slider:before { transform: translateX(16px); }
+    .toggle-wrap .toggle-label { font-size: 9px; }
+    .header .level-text { font-size: 12px; }
+
+    .target-num { font-size: 48px; }
+    .number-section { padding: 0; }
+
+    /* 手机使用4列，图标更大 */
+    .source-grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 2px;
+    }
+    .source-area { padding: 0; }
+
+    .target-area { flex: 1; }
+    .target-box {
+      min-height: 160px;
+      padding: 8px;
+      gap: 8px;
+      border-width: 3px;
+      border-radius: 12px;
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .button-row { gap: 16px; padding: 2px 0; }
+    .confirm-btn { width: 76px; height: 44px; font-size: 18px; border-radius: 22px; }
+    .reset-btn { width: 76px; height: 44px; font-size: 18px; border-radius: 22px; }
+
+    .item {
+      width: clamp(48px, 16vw, 68px);
+      height: clamp(48px, 16vw, 68px);
+      font-size: clamp(28px, 10vw, 42px);
+      border-radius: 10px;
+    }
+    .drop-item {
+      font-size: clamp(28px, 10vw, 42px);
+      border-radius: 10px;
+    }
+    .item .shape, .drop-item .shape {
+      width: clamp(30px, 8vw, 44px);
+      height: clamp(30px, 8vw, 44px);
+    }
+    .drag-ghost {
+      width: clamp(48px, 16vw, 68px);
+      height: clamp(48px, 16vw, 68px);
+      font-size: clamp(28px, 10vw, 42px);
+      border-radius: 10px;
+    }
+    .drag-ghost .shape {
+      width: clamp(30px, 8vw, 44px);
+      height: clamp(30px, 8vw, 44px);
+    }
+  }
+
+  /* 手机横屏 or 小平板 */
+  @media (min-width: 481px) and (max-width: 768px) {
+    #app { padding: 6px 10px; }
+    .target-num { font-size: 56px; }
+
+    /* 平板用5列，比手机多但比桌面少 */
+    .source-grid {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .target-box {
+      min-height: 130px;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .item {
+      width: clamp(46px, 10vw, 70px);
+      height: clamp(46px, 10vw, 70px);
+      font-size: clamp(28px, 6vw, 42px);
+    }
+    .drop-item {
+      font-size: clamp(28px, 6vw, 42px);
+    }
+    .item .shape, .drop-item .shape {
+      width: clamp(30px, 5.5vw, 44px);
+      height: clamp(30px, 5.5vw, 44px);
+    }
+    .drag-ghost {
+      width: clamp(46px, 10vw, 70px);
+      height: clamp(46px, 10vw, 70px);
+      font-size: clamp(28px, 6vw, 42px);
+    }
+    .confirm-btn { width: 88px; height: 50px; font-size: 22px; border-radius: 25px; }
+    .reset-btn { width: 88px; height: 50px; font-size: 22px; border-radius: 25px; }
+    .button-row { gap: 24px; }
+  }
+
+  /* 大屏优化 */
+  @media (min-height: 800px) {
+    .target-box { min-height: 220px; }
+    .target-num { font-size: clamp(80px, 14vw, 160px); }
+  }
+
+  @media (max-height: 600px) {
+    #app { padding: 3px 6px; }
+    .header { padding: 2px 0; }
+    .target-num { font-size: 40px; }
+    .number-section { padding: 0; }
+    .source-area { padding: 0; }
+    .source-grid { gap: 4px; padding: 0; }
+    .target-box { min-height: 70px; padding: 5px; gap: 4px; }
+    .item { width: 30px; height: 30px; font-size: 16px; border-radius: 6px; }
+    .drop-item { font-size: 16px; border-radius: 6px; }
+    .item .shape, .drop-item .shape { width: 18px; height: 18px; }
+    .drag-ghost { width: 30px; height: 30px; font-size: 16px; }
+    .confirm-btn { width: 64px; height: 36px; font-size: 14px; border-radius: 18px; }
+    .reset-btn { width: 64px; height: 36px; font-size: 14px; border-radius: 18px; }
+    .button-row { gap: 12px; padding: 0; }
+  }
+}
+
+/* ========== Start Screen ========== */
+.start-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:20px;animation:fadeIn .8s}
+.start-title{font-size:clamp(44px,10vw,72px);font-weight:bold;background:linear-gradient(135deg,#ff6b6b,#ffd93d,#6bcb77,#4d96ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:8px}
+.start-subtitle{font-size:clamp(12px,2vw,17px);color:#aaa;letter-spacing:2px;text-align:center;padding:0 20px;margin-top:-8px}
+.start-emoji{font-size:clamp(50px,12vw,80px);animation:bounce 1.5s infinite}
+.play-btn{background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:#fff;border:none;border-radius:50px;padding:16px 54px;font-size:clamp(18px,3.5vw,28px);font-weight:bold;cursor:pointer;box-shadow:0 8px 25px rgba(238,90,36,.4);transition:transform .15s;font-family:inherit;touch-action:manipulation;margin-top:4px}
+.play-btn:active{transform:scale(.95)}
+.back-btn{position:absolute;top:10px;left:12px;font-size:clamp(36px,7vw,52px);cursor:pointer;z-index:20;touch-action:manipulation;line-height:1;color:#555;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.back-btn:active{opacity:.5}
+
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- Start Screen -->
+  <div class="start-screen" id="startScreen">
+    <span class="back-btn" id="backBtn">❮</span>
+    <div class="start-emoji">🔢</div>
+    <div class="start-title">我 们 来 数 数</div>
+    <div class="start-subtitle">数一数，把对应数量的物品放到框里</div>
+    <button class="play-btn" id="playBtn">开始游戏 🎮</button>
+  </div>
+
+  <div class="game-screen" id="gameScreen" style="display:none;flex-direction:column;flex:1;min-height:0">
+    <!-- Header -->
+  <div class="header">
+    <div class="level-text">⭐ <span id="levelInfo">第 1 关</span></div>
+    <div class="header-right">
+      <div class="progress-dots" id="progressDots"></div>
+      <div class="toggle-wrap range-selector">
+        <span class="toggle-label" id="rangeLabelLeft">数字范围：1-5</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="rangeToggle">
+          <span class="toggle-slider"></span>
+        </label>
+        <span class="toggle-label" id="rangeLabelRight">6-10</span>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Number (顶部居中) -->
+  <div class="number-section">
+    <span class="target-num" id="targetNum">3</span>
+  </div>
+  
+  <!-- Source Items (待拖动) -->
+  <div class="source-area">
+    <div class="source-grid" id="sourceGrid"></div>
+  </div>
+  
+  <!-- Main Content (目标放置区 + 按钮) -->
+  <div class="main-content">
+    <div class="target-area">
+      <div class="target-box" id="targetBox">
+        <div class="target-placeholder" id="placeholder">👇 把物品拖到这里</div>
+      </div>
+    </div>
+    <div class="button-row">
+      <button class="confirm-btn" id="confirmBtn">✓ 确认</button>
+      <button class="reset-btn" id="resetBtn">↺ 复位</button>
+    </div>
+  </div> <!-- end main-content -->
+  </div> <!-- end game-screen -->
+</div> <!-- end app -->
+
+<!-- Game Complete -->
+<div class="game-complete" id="gameComplete">
+  <div class="victory-thumbsup">👍</div>
+  <div class="victory-text">🎉 你真棒！🎉</div>
+  <div class="victory-sub">🌟 全部通关啦 🌟</div>
+  <button class="replay-btn" id="replayBtn">再玩一次 🔄</button>
+</div>
+
+<canvas id="confetti-canvas"></canvas>
+
+<!-- Level Complete Overlay -->
+<div class="level-complete-overlay" id="levelCompleteOverlay">
+  <div class="level-complete-box">
+    <div class="check">🎉</div>
+    <div class="text">答对啦！太棒了！</div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  DATA
+// ============================================================
+const ALL_ITEMS = [
+  { name: '香蕉', emoji: '🍌' },
+  { name: '苹果', emoji: '🍎' },
+  { name: '袜子', emoji: '🧦' },
+  { name: '帽子', emoji: '🧢' },
+  { name: '兔子', emoji: '🐰' },
+  { name: '小鸡', emoji: '🐥' },
+  { name: '饼干', emoji: '🍪' },
+  { name: '糖果', emoji: '🍬' },
+  { name: '蓝色正方形', shape: 'square-blue' },
+  { name: '黄色圆形', shape: 'circle-yellow' },
+];
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function rand(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+// ============================================================
+//  SOUND (Web Audio API)
+// ============================================================
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playErrorSound() {
+  try {
+    const c = getAudioCtx(), n = c.currentTime;
+    const o1 = c.createOscillator(), g1 = c.createGain();
+    o1.connect(g1); g1.connect(c.destination);
+    o1.type = 'sine';
+    o1.frequency.setValueAtTime(494, n);
+    o1.frequency.exponentialRampToValueAtTime(370, n + 0.12);
+    g1.gain.setValueAtTime(0.18, n);
+    g1.gain.exponentialRampToValueAtTime(0.001, n + 0.2);
+    o1.start(n); o1.stop(n + 0.2);
+    const o2 = c.createOscillator(), g2 = c.createGain();
+    o2.connect(g2); g2.connect(c.destination);
+    o2.type = 'sine';
+    o2.frequency.setValueAtTime(330, n + 0.15);
+    o2.frequency.exponentialRampToValueAtTime(262, n + 0.4);
+    g2.gain.setValueAtTime(0.18, n + 0.15);
+    g2.gain.exponentialRampToValueAtTime(0.001, n + 0.55);
+    o2.start(n + 0.15); o2.stop(n + 0.55);
+  } catch(e) {}
+}
+
+function playDropSound() {
+  try {
+    const c = getAudioCtx(), n = c.currentTime;
+    const o = c.createOscillator(), g = c.createGain();
+    o.connect(g); g.connect(c.destination);
+    o.type = 'sine';
+    o.frequency.setValueAtTime(880, n);
+    g.gain.setValueAtTime(0.12, n);
+    g.gain.exponentialRampToValueAtTime(0.001, n + 0.12);
+    o.start(n); o.stop(n + 0.12);
+  } catch(e) {}
+}
+
+function playDeleteSound() {
+  try {
+    const c = getAudioCtx(), n = c.currentTime;
+    const o = c.createOscillator(), g = c.createGain();
+    o.connect(g); g.connect(c.destination);
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(262, n);
+    o.frequency.exponentialRampToValueAtTime(175, n + 0.15);
+    g.gain.setValueAtTime(0.10, n);
+    g.gain.exponentialRampToValueAtTime(0.001, n + 0.18);
+    o.start(n); o.stop(n + 0.18);
+  } catch(e) {}
+}
+
+function playFanfare() {
+  try {
+    const c = getAudioCtx(), n = c.currentTime;
+    [523,587,659,784,880,1047].forEach(function(f,i){
+      const o = c.createOscillator(), g = c.createGain();
+      o.connect(g); g.connect(c.destination);
+      o.type = 'triangle';
+      const t = n + i * 0.12;
+      o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.12, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      o.start(t); o.stop(t + 0.3);
+    });
+  } catch(_) {}
+}
+
+function playCorrectSound() {
+  try {
+    const c = getAudioCtx(), n = c.currentTime;
+    [523, 659, 784].forEach(function(f, i) {
+      const o = c.createOscillator(), g = c.createGain();
+      o.connect(g); g.connect(c.destination);
+      o.type = 'sine';
+      const t = n + i * 0.1;
+      o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.15, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+      o.start(t); o.stop(t + 0.25);
+    });
+  } catch(e) {}
+}
+
+function playResetSound() {
+  try {
+    const c = getAudioCtx(), n = c.currentTime;
+    const o = c.createOscillator(), g = c.createGain();
+    o.connect(g); g.connect(c.destination);
+    o.type = 'sine';
+    o.frequency.setValueAtTime(660, n);
+    o.frequency.exponentialRampToValueAtTime(880, n + 0.08);
+    g.gain.setValueAtTime(0.08, n);
+    g.gain.exponentialRampToValueAtTime(0.001, n + 0.12);
+    o.start(n); o.stop(n + 0.12);
+  } catch(e) {}
+}
+
+function say(text) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN';
+    u.rate = 0.85;
+    u.pitch = 1.2;
+    u.volume = 1;
+    window.speechSynthesis.speak(u);
+  }
+}
+
+// ============================================================
+//  GAME STATE
+// ============================================================
+let levels = [];
+let rangeMode = 0; // 0 = 1-5, 1 = 6-10
+let currentLevel = 0;
+let targetCount = 0;
+let totalItems = 0;
+let draggedCount = 0;
+let sourceItemElements = [];
+let dragState = null;
+let isCorrect = false;
+let isAnimating = false;
+
+// DOM refs
+const levelInfo = document.getElementById('levelInfo');
+const progressDots = document.getElementById('progressDots');
+const targetNum = document.getElementById('targetNum');
+const targetBox = document.getElementById('targetBox');
+const placeholder = document.getElementById('placeholder');
+const sourceGrid = document.getElementById('sourceGrid');
+const confirmBtn = document.getElementById('confirmBtn');
+const resetBtn = document.getElementById('resetBtn');
+const levelOverlay = document.getElementById('levelCompleteOverlay');
+const gameComplete = document.getElementById('gameComplete');
+const rangeToggle = document.getElementById('rangeToggle');
+const replayBtn = document.getElementById('replayBtn');
+const confettiCanvas = document.getElementById('confetti-canvas');
+
+// ============================================================
+//  PROGRESS DOTS
+// ============================================================
+function initProgressDots() {
+  progressDots.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'progress-dot' + (i === 0 ? ' active' : '');
+    progressDots.appendChild(dot);
+  }
+}
+function updateProgressDots(levelIndex) {
+  const dots = progressDots.children;
+  for (let i = 0; i < dots.length; i++) {
+    dots[i].classList.toggle('active', i <= levelIndex);
+  }
+}
+initProgressDots();
+updateRangeLabels();
+
+// ============================================================
+//  LEVEL GENERATION
+// ============================================================
+function generateLevels() {
+  const shuffledItems = shuffle([...ALL_ITEMS]);
+  const numbers = rangeMode === 0 ? [1,2,3,4,5] : [6,7,8,9,10];
+  const shuffledNums = shuffle([...numbers]);
+  levels = [];
+  for (let i = 0; i < 5; i++) {
+    const target = shuffledNums[i];
+    const extra = rand(2, Math.min(6, 14 - target));
+    levels.push({
+      item: shuffledItems[i],
+      targetCount: target,
+      totalItems: target + extra,
+    });
+  }
+}
+
+// ============================================================
+//  RENDER LEVEL
+// ============================================================
+function renderItemContent(item) {
+  if (item.emoji) return item.emoji;
+  return `<span class="shape ${item.shape}"></span>`;
+}
+
+function setupLevel(levelIndex) {
+  const lvl = levels[levelIndex];
+  const item = lvl.item;
+  targetCount = lvl.targetCount;
+  totalItems = lvl.totalItems;
+  draggedCount = 0;
+  isCorrect = false;
+  isAnimating = false;
+  
+  // Update header
+  levelInfo.textContent = `第 ${levelIndex + 1} 关`;
+  updateProgressDots(levelIndex);
+  
+  // Update number
+  targetNum.textContent = targetCount;
+  
+  // Clear target box
+  targetBox.innerHTML = '';
+  targetBox.appendChild(placeholder);
+  placeholder.style.display = 'block';
+  targetBox.classList.remove('drag-over');
+  
+  // Create source items
+  sourceGrid.innerHTML = '';
+  sourceItemElements = [];
+  
+  for (let i = 0; i < totalItems; i++) {
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.dataset.index = i;
+    el.innerHTML = renderItemContent(item);
+    el.addEventListener('pointerdown', onItemPointerDown);
+    sourceGrid.appendChild(el);
+    sourceItemElements.push(el);
+  }
+}
+
+// ============================================================
+//  DRAG SYSTEM
+// ============================================================
+function onItemPointerDown(e) {
+  if (isCorrect || isAnimating) return;
+  e.preventDefault();
+  const itemEl = e.currentTarget;
+  if (itemEl.classList.contains('removed')) return;
+  
+  const rect = itemEl.getBoundingClientRect();
+  const offsetX = e.clientX - rect.left;
+  const offsetY = e.clientY - rect.top;
+  
+  // Create ghost
+  const ghost = document.createElement('div');
+  ghost.className = 'drag-ghost';
+  ghost.innerHTML = itemEl.innerHTML;
+  ghost.style.left = e.clientX + 'px';
+  ghost.style.top = e.clientY + 'px';
+  document.body.appendChild(ghost);
+  
+  // Mark source item
+  itemEl.classList.add('dragging');
+  
+  dragState = {
+    item: itemEl,
+    ghost,
+    offsetX,
+    offsetY,
+  };
+  
+  document.addEventListener('pointermove', onPointerMove);
+  document.addEventListener('pointerup', onPointerUp);
+}
+
+function onPointerMove(e) {
+  if (!dragState) return;
+  e.preventDefault();
+  dragState.ghost.style.left = e.clientX + 'px';
+  dragState.ghost.style.top = e.clientY + 'px';
+  
+  // Check overlap with target box
+  const box = targetBox.getBoundingClientRect();
+  const isOver = e.clientX >= box.left && e.clientX <= box.right &&
+                 e.clientY >= box.top && e.clientY <= box.bottom;
+  targetBox.classList.toggle('drag-over', isOver);
+}
+
+function onPointerUp(e) {
+  if (!dragState) return;
+  
+  document.removeEventListener('pointermove', onPointerMove);
+  document.removeEventListener('pointerup', onPointerUp);
+  
+  const box = targetBox.getBoundingClientRect();
+  const isOver = e.clientX >= box.left && e.clientX <= box.right &&
+                 e.clientY >= box.top && e.clientY <= box.bottom;
+  
+  targetBox.classList.remove('drag-over');
+  
+  if (isOver) {
+    addToTarget(dragState.item);
+  } else {
+    dragState.item.classList.remove('dragging');
+  }
+  
+  dragState.ghost.remove();
+  dragState = null;
+}
+
+function addToTarget(itemEl) {
+  if (isCorrect || isAnimating) return;
+  
+  itemEl.classList.remove('dragging');
+  itemEl.classList.add('removed');
+  
+  placeholder.style.display = 'none';
+  const dropItem = document.createElement('div');
+  dropItem.className = 'drop-item';
+  dropItem.innerHTML = itemEl.innerHTML;
+  dropItem.addEventListener('pointerdown', onDropItemPointerDown);
+  targetBox.appendChild(dropItem);
+  
+  draggedCount++;
+  playDropSound();
+}
+
+function onDropItemPointerDown(e) {
+  if (isCorrect || isAnimating) return;
+  e.stopPropagation();
+  const dropItem = e.currentTarget;
+  
+  dropItem.remove();
+  draggedCount--;
+  playDeleteSound();
+  
+  const removedItem = sourceItemElements.find(el => el.classList.contains('removed'));
+  if (removedItem) {
+    removedItem.classList.remove('removed');
+  }
+  
+  if (draggedCount === 0) {
+    placeholder.style.display = 'block';
+  }
+}
+
+// ============================================================
+//  CONFIRM
+// ============================================================
+confirmBtn.addEventListener('click', onConfirm);
+confirmBtn.addEventListener('pointerdown', (e) => e.preventDefault());
+
+resetBtn.addEventListener('click', resetTargetBox);
+resetBtn.addEventListener('pointerdown', (e) => e.preventDefault());
+
+// ============================================================
+//  RANGE TOGGLE
+// ============================================================
+function updateRangeLabels() {
+  document.getElementById('rangeLabelLeft').classList.toggle('active', rangeMode === 0);
+  document.getElementById('rangeLabelRight').classList.toggle('active', rangeMode === 1);
+}
+
+rangeToggle.addEventListener('change', () => {
+  rangeMode = rangeToggle.checked ? 1 : 0;
+  updateRangeLabels();
+  if (gameComplete.classList.contains('show')) {
+    gameComplete.classList.remove('show');
+    stopConfetti();
+  }
+  resetGame();
+});
+
+function resetTargetBox() {
+  if (isAnimating) return;
+  playResetSound();
+  
+  targetBox.querySelectorAll('.drop-item').forEach(el => el.remove());
+  sourceItemElements.forEach(el => {
+    if (el.classList.contains('removed')) {
+      el.classList.remove('removed');
+    }
+  });
+  
+  draggedCount = 0;
+  isCorrect = false;
+  placeholder.style.display = 'block';
+  targetBox.classList.remove('drag-over');
+}
+
+function onConfirm() {
+  if (isCorrect || isAnimating) return;
+  
+  if (draggedCount === targetCount) {
+    isCorrect = true;
+    playCorrectSound();
+    showLevelComplete();
+  } else {
+    playErrorSound();
+    confirmBtn.classList.add('shake');
+    setTimeout(() => confirmBtn.classList.remove('shake'), 500);
+    
+    const drops = targetBox.querySelectorAll('.drop-item');
+    drops.forEach(el => el.remove());
+    sourceItemElements.forEach(el => { el.classList.remove('removed'); });
+    draggedCount = 0;
+    placeholder.style.display = 'block';
+  }
+}
+
+function showLevelComplete() {
+  spawnStars();
+  
+  const isLastLevel = (currentLevel + 1 >= 5);
+  
+  if (isLastLevel) {
+    showGameComplete();
+  } else {
+    currentLevel++;
+    setTimeout(() => {
+      setupLevel(currentLevel);
+    }, 400);
+  }
+}
+
+// ============================================================
+//  GAME COMPLETE
+// ============================================================
+function showGameComplete() {
+  isAnimating = true;
+  updateProgressDots(4);
+  
+  setTimeout(() => {
+    gameComplete.classList.add('show');
+    playFanfare();
+    startConfetti();
+    spawnStars();
+    setTimeout(() => {
+      say('你真棒！');
+    }, 500);
+  }, 400);
+}
+
+replayBtn.addEventListener('pointerdown', (e) => e.preventDefault());
+replayBtn.addEventListener('click', () => {
+  gameComplete.classList.remove('show');
+  stopConfetti();
+  resetGame();
+});
+
+function resetGame() {
+  currentLevel = 0;
+  generateLevels();
+  isAnimating = false;
+  setupLevel(0);
+}
+
+function spawnStars() {
+  ['⭐', '🌟', '✨', '💫', '🎉'].forEach(function(e) {
+    for (let i = 0; i < 2; i++) {
+      const el = document.createElement('div');
+      el.className = 'star-particle';
+      el.textContent = e;
+      el.style.left = (20 + Math.random() * 60) + '%';
+      el.style.top = (20 + Math.random() * 60) + '%';
+      el.style.fontSize = (18 + Math.random() * 24) + 'px';
+      document.body.appendChild(el);
+      setTimeout(function() { el.remove() }, 1500);
+    }
+  });
+}
+
+// ============================================================
+//  CONFETTI
+// ============================================================
+let confettiAnimId = null;
+let confettiPieces = [];
+
+function startConfetti() {
+  const canvas = confettiCanvas;
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  
+  confettiPieces = [];
+  const colors = ['#ff6b6b', '#ffd43b', '#51cf66', '#339af0', '#cc5de8', '#ff922b', '#f783ac'];
+  
+  for (let i = 0; i < 120; i++) {
+    confettiPieces.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      w: rand(6, 12),
+      h: rand(4, 8),
+      color: colors[rand(0, colors.length - 1)],
+      vx: (Math.random() - 0.5) * 4,
+      vy: rand(2, 6),
+      rot: Math.random() * 360,
+      rotSpeed: (Math.random() - 0.5) * 8,
+    });
+  }
+  
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let allDone = true;
+    
+    for (const p of confettiPieces) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.08;
+      p.rot += p.rotSpeed;
+      if (p.y < canvas.height + 20) allDone = false;
+      
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+    
+    if (!allDone) {
+      confettiAnimId = requestAnimationFrame(animate);
+    }
+  }
+  
+  confettiAnimId = requestAnimationFrame(animate);
+}
+
+function stopConfetti() {
+  if (confettiAnimId) {
+    cancelAnimationFrame(confettiAnimId);
+    confettiAnimId = null;
+  }
+  const ctx = confettiCanvas.getContext('2d');
+  ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+}
+
+window.addEventListener('resize', () => {
+  if (gameComplete.classList.contains('show')) {
+    confettiCanvas.width = window.innerWidth;
+    confettiCanvas.height = window.innerHeight;
+  }
+});
+
+// ============================================================
+//  PREVENT CONTEXT MENU
+// ============================================================
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+// ============================================================
+//  INIT
+// ============================================================
+function init() {
+  generateLevels();
+  setupLevel(0);
+}
+
+// ============================================================
+//  PLAY CLICK SOUND
+// ============================================================
+function playClickSound(){try{var c=getAudioCtx(),n=c.currentTime;var o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type='sine';o.frequency.setValueAtTime(660,n);o.frequency.exponentialRampToValueAtTime(880,n+.06);g.gain.setValueAtTime(.1,n);g.gain.exponentialRampToValueAtTime(.001,n+.1);o.start(n);o.stop(n+.1)}catch(e){}}
+
+// ============================================================
+//  START SCREEN + BACK
+// ============================================================
+document.getElementById('playBtn').addEventListener('pointerdown',function(){playClickSound();document.getElementById('startScreen').style.display='none';var gs=document.getElementById('gameScreen');gs.style.display='flex';init();});
+document.getElementById('backBtn').addEventListener('pointerdown',function(){window.location.href='../../';});
+
+// 原auto-init已移至startScreen按钮触发，此处不再自动执行
+// 保持兼容：若需直接进入，取消下行注释
+// init();
+</script>
+</body>
+</html>
