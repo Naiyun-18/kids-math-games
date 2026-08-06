@@ -15,6 +15,7 @@
 - [5. 通关效果统一模板](#5-通关效果统一模板)
 - [6. 页眉（Header）布局规范](#6-页眉header布局规范)
 - [7. Toggle 控件规范](#7-toggle-控件规范)
+- [8. 游戏封面（Start Screen）统一规范](#8-游戏封面start-screen统一规范)
 
 ---
 
@@ -699,3 +700,167 @@ updateModeLabels();
 ```
 
 > 使用 `.mode-switch` 类名区分功能切换控件与功能开关控件。
+
+
+---
+
+### 8. 游戏封面（Start Screen）统一规范
+
+所有幼儿教育网页游戏必须有统一的游戏封面（start screen），格式与"多和少"、"我们来数数"模板完全一致。
+
+#### 8.1 HTML 结构
+
+```html
+<div class="start-screen" id="startScreen">
+  <span class="back-btn" id="backBtn">❮</span>
+  <div class="start-emoji">🤔</div>  <!-- 游戏专属图标 -->
+  <div class="start-title">游 戏 名 称</div>  <!-- 名称间加空格，如"多 和 少" -->
+  <div class="start-subtitle">游戏说明文字（与游戏大厅描述一致）</div>
+  <button class="play-btn" id="playBtn">开始游戏 🎮</button>
+</div>
+```
+
+> 统一使用 class `start-screen`，ID `startScreen`。
+
+#### 8.2 CSS 样式
+
+```css
+/* 封面全屏固定定位，不受父容器布局影响 */
+.start-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 100;
+  gap: 20px;
+  animation: fadeIn .8s;
+  background: linear-gradient(135deg, #fce4ec 0%, #e8eaf6 50%, #e0f7fa 100%);
+}
+
+.start-title {
+  font-size: clamp(44px, 10vw, 72px);
+  font-weight: bold;
+  background: linear-gradient(135deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 8px;
+}
+
+.start-subtitle {
+  font-size: clamp(12px, 2vw, 17px);
+  color: #aaa;
+  letter-spacing: 2px;
+  text-align: center;
+  padding: 0 20px;
+  margin-top: -8px;
+}
+
+.start-emoji {
+  font-size: clamp(50px, 12vw, 80px);
+  animation: bounce 1.5s infinite;
+}
+
+.play-btn {
+  background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  padding: 16px 54px;
+  font-size: clamp(18px, 3.5vw, 28px);
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 8px 25px rgba(238, 90, 36, .4);
+  transition: transform .15s;
+  font-family: inherit;
+  touch-action: manipulation;
+  margin-top: 4px;
+}
+.play-btn:active { transform: scale(.95); }
+
+/* 后退按钮 - 仅出现在封面左上角 */
+.back-btn {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  font-size: clamp(36px, 7vw, 52px);
+  cursor: pointer;
+  z-index: 20;
+  touch-action: manipulation;
+  line-height: 1;
+  color: #555;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.back-btn:active { opacity: .5; }
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+```
+
+#### 8.3 JS 逻辑
+
+```js
+// 点击音效
+function playClickSound() {
+  try {
+    var c = getAudioCtx(), n = c.currentTime;
+    var o = c.createOscillator(), g = c.createGain();
+    o.connect(g); g.connect(c.destination);
+    o.type = 'sine';
+    o.frequency.setValueAtTime(660, n);
+    o.frequency.exponentialRampToValueAtTime(880, n+.06);
+    g.gain.setValueAtTime(.1, n);
+    g.gain.exponentialRampToValueAtTime(.001, n+.1);
+    o.start(n); o.stop(n+.1);
+  } catch(e) {}
+}
+
+// 开始游戏按钮：隐藏封面，显示游戏界面，初始化
+document.getElementById('playBtn').addEventListener('pointerdown', function() {
+  playClickSound();
+  document.getElementById('startScreen').style.display = 'none';
+  var gs = document.getElementById('gameScreen');
+  gs.style.display = 'flex';
+  init();
+});
+
+// 后退按钮：回到游戏大厅
+document.getElementById('backBtn').addEventListener('pointerdown', function() {
+  window.location.href = '../../';
+});
+```
+
+#### 8.4 关键设计规则
+
+| # | 规则 | 说明 |
+|:-:|:----|:----|
+| ① | **封面全屏 fixed 定位** | 使用 `position: fixed` + `top/left/right/bottom: 0`，完全独立于父容器的 flex 布局，避免布局干扰 |
+| ② | **后退按钮只在封面** | 后退按钮（`❮`）仅放置在封面左上角，进入游戏后 **不显示** 后退按钮 |
+| ③ | **后退按钮纯箭头样式** | 使用 `❮` 字符，无背景框/边框，大字号 `clamp(36,7vw,52)`，颜色 `#555` |
+| ④ | **游戏说明与大厅一致** | 封面的说明文字（`.start-subtitle`）必须与游戏大厅中该游戏的描述完全相同 |
+| ⑤ | **说明文字小且清淡** | 字号 `clamp(12,2vw,17)`，颜色 `#aaa`，与标题形成明显层次 |
+| ⑥ | **标题渐变色** | 使用 `background-clip: text` 实现渐变文字效果，字符间加空格（如"多 和 少"） |
+| ⑦ | **开始按钮有点击音效** | `playClickSound()` 在点击按钮前调用，660→880Hz 上升正弦波 |
+| ⑧ | **emoji 弹跳动画** | 封面图标使用 `bounce` 动画，上下弹跳 |
+| ⑨ | **游戏界面默认隐藏** | 游戏界面（`.game-screen`）初始 `display: none`，点击开始后 `display: flex` |
+
+#### 8.5 游戏专属元素对照表
+
+每个游戏的封面仅以下三项不同：
+
+| 属性 | 多和少 | 我们来数数 |
+|:----|:------|:----------|
+| `start-emoji` | 🤔 | 🔢 |
+| `start-title` | 多 和 少 | 我 们 来 数 数 |
+| `start-subtitle` | 比一比哪边更多？还是更少？点喇叭听题，比比看！ | 数一数，把对应数量的物品放到框里 |
+
+其余所有 CSS、JS、`back-btn` 结构完全复用模板。
