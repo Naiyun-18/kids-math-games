@@ -41,6 +41,13 @@
   .toggle-slider:before{content:"";position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
   .toggle-switch input:checked+.toggle-slider{background:#6bcb77}
   .toggle-switch input:checked+.toggle-slider:before{transform:translateX(20px)}
+  /* 模式切换控件：难度：普通（蓝） / 进阶（红） */
+  .mode-switch .toggle-slider{background:#3498db}
+  .mode-switch .toggle-switch input:checked+.toggle-slider{background:#ff6b6b}
+  .mode-switch .toggle-label:first-child.active{color:#3498db;font-weight:600}
+  .mode-switch .toggle-label:last-child.active{color:#ff6b6b;font-weight:600}
+  /* 拖拉提示文字 */
+  .drag-hint{font-size:clamp(11px,1.8vw,15px);color:#999;white-space:nowrap;text-align:center;padding:2px 0}
 
   .number-strip{display:none;flex-shrink:0;justify-content:center;align-items:center;gap:12px;padding:6px 12px;background:rgba(255,255,255,.6);border-radius:20px;margin:2px auto;flex-wrap:wrap}
   .number-strip.show{display:flex}
@@ -133,12 +140,13 @@
       <div class="level-text">⭐ <span id="levelDisplay">第 1 关</span></div>
       <div class="header-right">
         <div class="progress-dots" id="progressDots"></div>
-        <div class="toggle-wrap">
-          <span class="toggle-label">我们来数数</span>
+        <div class="toggle-wrap mode-switch">
+          <span class="toggle-label" id="diffLabelLeft">难度：普通</span>
           <label class="toggle-switch">
             <input type="checkbox" id="countingToggle" checked>
             <span class="toggle-slider"></span>
           </label>
+          <span class="toggle-label" id="diffLabelRight">进阶</span>
         </div>
       </div>
     </div>
@@ -149,6 +157,7 @@
       <span class="num-item" data-num="7">7</span><span class="num-item" data-num="8">8</span>
       <span class="num-item" data-num="9">9</span><span class="num-item" data-num="10">10</span>
     </div>
+    <div class="drag-hint" id="dragHint">👆 将正确的数字拖到下方虚线框内</div>
     <div class="item-row" id="topRow">
       <div class="item-group" id="topGroup" data-side="top"><div class="items-container" id="topItems"></div></div>
       <div class="number-box" id="topNumberBox" data-expected="0"></div>
@@ -266,18 +275,25 @@ function genLevel(){
 // ============================================================
 countingCb.addEventListener('change',function(){
   countingOn=this.checked;
-  // 不管开还是关，清空该关卡触发前的操作
+  updateDiffLabels();
   resetLevelProgress();
   updateCountingUI();
 });
 
+function updateDiffLabels(){
+  $('diffLabelLeft').classList.toggle('active',!countingOn);
+  $('diffLabelRight').classList.toggle('active',countingOn);
+}
+
 function updateCountingUI(){
   if(countingOn){
     numStrip.classList.add('show');
+    $('dragHint').style.display='block';
     topBox.classList.add('show');
     botBox.classList.add('show');
   } else {
     numStrip.classList.remove('show');
+    $('dragHint').style.display='none';
     topBox.classList.remove('show');
     botBox.classList.remove('show');
   }
@@ -408,6 +424,13 @@ function startGame(){
 playBtn.addEventListener('pointerdown',function(){playClickSound();startGame()});
 replayBtn.addEventListener('pointerdown',function(){playClickSound();victoryScr.classList.remove('active');confettiOn=false;cctx.clearRect(0,0,canvas.width,canvas.height);if(af)cancelAnimationFrame(af);startGame()});
 $('backBtn').addEventListener('pointerdown',function(){window.location.href='../../'});
+
+// ============================================================
+// INIT MODE LABELS
+// ============================================================
+updateDiffLabels();
+// dragHint初始随countingOn同步
+$('dragHint').style.display=countingOn?'block':'none';
 
 document.addEventListener('pointerdown',function(e){
   var t=e.target; if(t.tagName==='BUTTON')return; if(t.classList.contains('num-item'))return; if(t.classList.contains('item-group'))return; if(t.closest&&t.closest('.item-group'))return; e.preventDefault();
