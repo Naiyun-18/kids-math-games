@@ -597,12 +597,36 @@
     .reset-btn { width: 64px; height: 36px; font-size: 14px; border-radius: 18px; }
     .button-row { gap: 12px; padding: 0; }
   }
+}
+
+/* ========== Start Screen ========== */
+.start-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:24px;animation:fadeIn .8s}
+.start-title{font-size:clamp(44px,10vw,72px);font-weight:bold;background:linear-gradient(135deg,#ff6b6b,#ffd93d,#6bcb77,#4d96ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:8px}
+.start-subtitle{font-size:clamp(16px,3vw,24px);color:#888;letter-spacing:2px;text-align:center;padding:0 20px}
+.start-emoji{font-size:clamp(50px,12vw,80px);animation:bounce 1.5s infinite}
+.play-btn{background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:#fff;border:none;border-radius:50px;padding:16px 54px;font-size:clamp(18px,3.5vw,28px);font-weight:bold;cursor:pointer;box-shadow:0 8px 25px rgba(238,90,36,.4);transition:transform .15s;font-family:inherit;touch-action:manipulation;margin-top:8px}
+.play-btn:active{transform:scale(.95)}
+.back-btn{position:absolute;top:8px;left:8px;font-size:clamp(28px,5vw,40px);cursor:pointer;z-index:10;touch-action:manipulation;line-height:1;-webkit-tap-highlight-color:transparent}
+.back-btn:active{opacity:.6}
+
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 </style>
 </head>
 <body>
 
 <div id="app">
-  <!-- Header -->
+  <!-- Start Screen -->
+  <div class="start-screen" id="startScreen">
+    <div class="start-emoji">🔢</div>
+    <div class="start-title">我 们 来 数 数</div>
+    <div class="start-subtitle">我们来数一数，把对应数量的物品放到框里！</div>
+    <button class="play-btn" id="playBtn">开始游戏 🎮</button>
+  </div>
+
+  <div class="game-screen" id="gameScreen" style="display:none;flex-direction:column;flex:1;min-height:0">
+    <span class="back-btn" id="backBtn">⬅️</span>
+    <!-- Header -->
   <div class="header">
     <div class="level-text">⭐ <span id="levelInfo">第 1 关</span></div>
     <div class="header-right">
@@ -639,8 +663,9 @@
       <button class="confirm-btn" id="confirmBtn">✓ 确认</button>
       <button class="reset-btn" id="resetBtn">↺ 复位</button>
     </div>
-  </div>
-</div>
+  </div> <!-- end main-content -->
+  </div> <!-- end game-screen -->
+</div> <!-- end app -->
 
 <!-- Game Complete -->
 <div class="game-complete" id="gameComplete">
@@ -1236,7 +1261,20 @@ function init() {
   setupLevel(0);
 }
 
-init();
+// ============================================================
+//  PLAY CLICK SOUND
+// ============================================================
+function playClickSound(){try{var c=getAudioCtx(),n=c.currentTime;var o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type='sine';o.frequency.setValueAtTime(660,n);o.frequency.exponentialRampToValueAtTime(880,n+.06);g.gain.setValueAtTime(.1,n);g.gain.exponentialRampToValueAtTime(.001,n+.1);o.start(n);o.stop(n+.1)}catch(e){}}
+
+// ============================================================
+//  START SCREEN + BACK
+// ============================================================
+document.getElementById('playBtn').addEventListener('pointerdown',function(){playClickSound();document.getElementById('startScreen').style.display='none';var gs=document.getElementById('gameScreen');gs.style.display='flex';init();});
+document.getElementById('backBtn').addEventListener('pointerdown',function(){window.location.href='../../';});
+
+// 原auto-init已移至startScreen按钮触发，此处不再自动执行
+// 保持兼容：若需直接进入，取消下行注释
+// init();
 </script>
 </body>
 </html>

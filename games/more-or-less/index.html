@@ -113,6 +113,8 @@
   @keyframes thumbsBounce{0%,100%{transform:scale(1)rotate(0deg)}25%{transform:scale(1.15)rotate(-5deg)}75%{transform:scale(1.15)rotate(5deg)}}
   @keyframes floatUp{from{transform:translateY(0)scale(1);opacity:1}to{transform:translateY(-180px)scale(.3);opacity:0}}
   .star-particle{position:fixed;font-size:26px;pointer-events:none;z-index:50;animation:floatUp 1s ease forwards}
+  .back-btn{position:absolute;top:8px;left:8px;font-size:clamp(28px,5vw,40px);cursor:pointer;z-index:10;touch-action:manipulation;line-height:1;-webkit-tap-highlight-color:transparent}
+  .back-btn:active{opacity:.6}
 </style>
 </head>
 <body>
@@ -121,11 +123,12 @@
   <div class="start-screen" id="startScreen">
     <div class="start-emoji">🤔</div>
     <div class="start-title">多 和 少</div>
-    <div class="start-subtitle">🧸 幼儿园数学启蒙</div>
+    <div class="start-subtitle">比一比哪边更多？还是更少？点喇叭听题，比比看！</div>
     <button class="play-btn" id="playBtn">开始游戏 🎮</button>
   </div>
 
   <div class="game-screen" id="gameScreen">
+    <span class="back-btn" id="backBtn">⬅️</span>
     <div class="header">
       <div class="level-text">⭐ <span id="levelDisplay">第 1 关</span></div>
       <div class="header-right">
@@ -204,6 +207,8 @@ function getCtx(){if(!ctxA)ctxA=new(window.AudioContext||window.webkitAudioConte
 function playError(){try{var c=getCtx(),n=c.currentTime;var o1=c.createOscillator(),g1=c.createGain();o1.connect(g1);g1.connect(c.destination);o1.type='sine';o1.frequency.setValueAtTime(494,n);o1.frequency.exponentialRampToValueAtTime(370,n+.12);g1.gain.setValueAtTime(.18,n);g1.gain.exponentialRampToValueAtTime(.001,n+.2);o1.start(n);o1.stop(n+.2);var o2=c.createOscillator(),g2=c.createGain();o2.connect(g2);g2.connect(c.destination);o2.type='sine';o2.frequency.setValueAtTime(330,n+.15);o2.frequency.exponentialRampToValueAtTime(262,n+.4);g2.gain.setValueAtTime(.18,n+.15);g2.gain.exponentialRampToValueAtTime(.001,n+.55);o2.start(n+.15);o2.stop(n+.55)}catch(_){}}
 function playCorrect(){try{var c=getCtx(),n=c.currentTime;[523,659,784].forEach(function(f,i){var o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type='sine';var t=n+i*.1;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.start(t);o.stop(t+.25)})}catch(_){}}
 function playFanfare(){try{var c=getCtx(),n=c.currentTime;[523,587,659,784,880,1047].forEach(function(f,i){var o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type='triangle';var t=n+i*.12;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.3)})}catch(_){}}
+
+function playClickSound(){try{var c=getCtx(),n=c.currentTime;var o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type='sine';o.frequency.setValueAtTime(660,n);o.frequency.exponentialRampToValueAtTime(880,n+.06);g.gain.setValueAtTime(.1,n);g.gain.exponentialRampToValueAtTime(.001,n+.1);o.start(n);o.stop(n+.1)}catch(_){}}
 
 // ============================================================
 // SPEECH — v17 本地音频文件播报（零外部依赖，所有浏览器可用）
@@ -400,8 +405,9 @@ function startGame(){
   var d=genLevel();
   renderLevel(0);
 }
-playBtn.addEventListener('pointerdown',startGame);
-replayBtn.addEventListener('pointerdown',function(){victoryScr.classList.remove('active');confettiOn=false;cctx.clearRect(0,0,canvas.width,canvas.height);if(af)cancelAnimationFrame(af);startGame()});
+playBtn.addEventListener('pointerdown',function(){playClickSound();startGame()});
+replayBtn.addEventListener('pointerdown',function(){playClickSound();victoryScr.classList.remove('active');confettiOn=false;cctx.clearRect(0,0,canvas.width,canvas.height);if(af)cancelAnimationFrame(af);startGame()});
+$('backBtn').addEventListener('pointerdown',function(){window.location.href='../../'});
 
 document.addEventListener('pointerdown',function(e){
   var t=e.target; if(t.tagName==='BUTTON')return; if(t.classList.contains('num-item'))return; if(t.classList.contains('item-group'))return; if(t.closest&&t.closest('.item-group'))return; e.preventDefault();
