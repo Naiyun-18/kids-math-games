@@ -196,6 +196,24 @@
   font-family: inherit;
 }
 .game-complete .replay-btn:active { transform: scale(0.95); }
+
+/* 撒花画布 - 必须置于通关页之上 */
+#confetti-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2001;
+  pointer-events: none;
+}
+.star-particle {
+  position: fixed;
+  font-size: 26px;
+  pointer-events: none;
+  z-index: 2002;
+  animation: floatUp 1s ease forwards;
+}
 ```
 
 > **与旧版差异**：
@@ -427,6 +445,18 @@ function playDeleteSound() {
 - `playDeleteSound()`：点击目标框中物品放回源区后立即调用
 
 > 注意：交互音效不要与通关音效(playFanfare)重叠播放，通过 `isAnimating` 标志控制。
+
+#### 5.10 z-index 层级踩坑（必须遵守）
+
+通关效果涉及多个固定定位层叠元素，**z-index 必须严格遵循以下顺序**，否则撒花会被遮挡：
+
+| 层级 | 元素 | z-index | 说明 |
+|:----:|:----|:------:|:----|
+| 1 | `.game-complete` 通关页面 | 2000 | 背景层 |
+| 2 | `#confetti-canvas` 撒花画布 | **2001** | 必须高于通关页面 |
+| 3 | `.star-particle` 星星粒子 | 2002 | 最顶层 |
+
+> **常见踩坑**：如果 `#confetti-canvas` 的 z-index 低于 `.game-complete`，撒花会被遮挡，用户只能看到星星粒子（因为星星粒子在最顶层 z-index:2002）。
 
 **复位音效(playResetSound)** — 轻柔上升"嘟"：
 
