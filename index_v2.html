@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧸 数学启蒙游戏 🧸</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;min-height:100%;background:linear-gradient(135deg,#fce4ec 0%,#e8eaf6 50%,#e0f7fa 100%)}
+  body{font-family:'Comic Sans MS','Chalkboard SE','Arial Rounded MT Bold',sans-serif}
+  .container{max-width:700px;margin:0 auto;padding:40px 20px;text-align:center}
+  .title{font-size:clamp(36px,8vw,56px);font-weight:bold;color:#5a3e1b;margin-bottom:24px}
+  .game-list{display:flex;flex-direction:column;gap:20px}
+  .game-card{
+    display:flex;align-items:center;gap:18px;
+    background:#fff;border-radius:20px;padding:20px 28px;
+    text-decoration:none;box-shadow:0 4px 20px rgba(0,0,0,.08);
+    transition:transform .2s,box-shadow .2s;text-align:left;
+  }
+  .game-card:hover{transform:translateY(-4px);box-shadow:0 8px 30px rgba(0,0,0,.12)}
+  .game-card:active{transform:scale(.97)}
+  .game-icon{font-size:clamp(36px,7vw,52px);flex-shrink:0}
+  .game-info{flex:1}
+  .game-name{font-size:clamp(20px,4vw,26px);font-weight:bold;color:#333}
+  .game-desc{font-size:clamp(13px,2vw,16px);color:#999;margin-top:4px}
+  .game-tag{
+    display:inline-block;background:#ffd43b;color:#5a3e1b;
+    font-size:12px;font-weight:bold;padding:3px 10px;border-radius:10px;
+    margin-top:6px;
+  }
+  .footer{margin-top:40px;font-size:14px;color:#bbb}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="title">🧸 数学启蒙游戏 🧸</div>
+  <div class="game-list">
+    <a class="game-card" href="games/more-or-less/">
+      <div class="game-icon">🤔</div>
+      <div class="game-info">
+        <div class="game-name">多和少</div>
+        <div class="game-desc">比一比哪边更多？还是更少？点喇叭听题，比比看！</div>
+        <span class="game-tag">👶 3岁+</span>
+      </div>
+    </a>
+    <a class="game-card" href="games/counting/">
+      <div class="game-icon">🔢</div>
+      <div class="game-info">
+        <div class="game-name">我们来数数</div>
+        <div class="game-desc">我们来数一数，把对应数量的物品放到框里！</div>
+        <span class="game-tag">👶 3岁+</span>
+      </div>
+    </a>
+  </div>
+  <div class="footer">🌟 更多游戏即将到来</div>
+</div>
+</body>
+</html>
