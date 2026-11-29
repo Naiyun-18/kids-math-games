@@ -224,6 +224,7 @@
   .confirm-btn {
     width: clamp(100px, 22vw, 144px);
     height: clamp(56px, 12vw, 80px);
+    padding: 0 8px;
     border: none;
     border-radius: 42px;
     background: linear-gradient(135deg, #51cf66, #2b8a3e);
@@ -238,12 +239,15 @@
     justify-content: center;
     gap: 4px;
     flex-shrink: 0;
+    white-space: nowrap;
+    line-height: 1;
     touch-action: manipulation;
   }
   .confirm-btn:active { transform: scale(0.92); }
   .reset-btn {
     width: clamp(100px, 22vw, 144px);
     height: clamp(56px, 12vw, 80px);
+    padding: 0 8px;
     border: none;
     border-radius: 42px;
     background: #adb5bd;
@@ -258,6 +262,8 @@
     justify-content: center;
     gap: 4px;
     flex-shrink: 0;
+    white-space: nowrap;
+    line-height: 1;
     touch-action: manipulation;
   }
   .reset-btn:active {
@@ -593,8 +599,8 @@
     .drop-item { font-size: 16px; border-radius: 6px; }
     .item .shape, .drop-item .shape { width: 18px; height: 18px; }
     .drag-ghost { width: 30px; height: 30px; font-size: 16px; }
-    .confirm-btn { width: 64px; height: 36px; font-size: 14px; border-radius: 18px; }
-    .reset-btn { width: 64px; height: 36px; font-size: 14px; border-radius: 18px; }
+    .confirm-btn { width: 80px; height: 36px; font-size: 14px; border-radius: 18px; }
+    .reset-btn { width: 80px; height: 36px; font-size: 14px; border-radius: 18px; }
     .button-row { gap: 12px; padding: 0; }
   }
 
