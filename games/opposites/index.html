@@ -206,7 +206,7 @@
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)};
-var IMAGE_ROOT='assets/';
+var IMAGE_ROOT='assets/webp/';
 var AUDIO_ROOT='assets/audio/';
 var EMBEDDED_AUDIO=null;
 var AUDIO_FILES={
@@ -233,13 +233,24 @@ var PAIRS=[
 var IMAGES=[];
 var BY_ID={};
 var OPPOSITE={};
+var imageCache={};
+function imageSrc(id){
+  return (typeof EMBEDDED!=='undefined'&&EMBEDDED[id])||IMAGE_ROOT+id+'.webp';
+}
+function preloadImages(ids){
+  ids.forEach(function(id){
+    if(imageCache[id]){return}
+    var img=new Image();img.decoding='async';img.src=imageSrc(id);imageCache[id]=img;
+  });
+}
 PAIRS.forEach(function(pair){
   [pair.a,pair.b].forEach(function(id){
-    var item={id:id,label:id.replace(/2$/,''),semantic:id.replace(/2$/,''),pairId:pair.id,src:IMAGE_ROOT+id+'.png'};
+    var item={id:id,label:id.replace(/2$/,''),semantic:id.replace(/2$/,''),pairId:pair.id,src:imageSrc(id)};
     IMAGES.push(item);BY_ID[id]=item;
   });
   OPPOSITE[pair.a]=pair.b;OPPOSITE[pair.b]=pair.a;
 });
+setTimeout(function(){preloadImages(IMAGES.map(function(x){return x.id}))},120);
 var SIMPLE_CONCEPTS=[
   ['明暗'],['大小'],['上下'],['干湿'],['冷热'],['快慢','快慢2'],['多少'],['软硬','软硬2'],['里外'],['高矮']
 ];
@@ -258,7 +269,7 @@ function makeCard(id,extraClass){
   var btn=document.createElement('button');
   btn.type='button';btn.className='image-card '+(extraClass||'');btn.dataset.id=id;
   btn.setAttribute('aria-label',item.label+'，点击听语音');
-  var img=document.createElement('img');img.src=item.src;img.alt=item.label;img.draggable=false;
+  var img=document.createElement('img');img.src=item.src;img.alt=item.label;img.draggable=false;img.decoding='async';
   btn.appendChild(img);return btn;
 }
 function cancelPendingSpeech(){
