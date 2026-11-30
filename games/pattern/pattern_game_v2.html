@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>规律 - 幼儿启蒙</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden}
+  body{
+    font-family:'Comic Sans MS','Chalkboard SE','Arial Rounded MT Bold',sans-serif;
+    background:linear-gradient(135deg,#fce4ec 0%,#e8eaf6 50%,#e0f7fa 100%);
+    user-select:none;-webkit-user-select:none;
+    -webkit-tap-highlight-color:transparent;touch-action:none;
+  }
+  .container{width:100%;height:100%;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;padding:8px 14px;position:relative}
+
+  /* ===== Start Screen ===== */
+  .start-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;position:fixed;top:0;left:0;right:0;bottom:0;z-index:100;gap:20px;animation:fadeIn .8s;background:linear-gradient(135deg,#fce4ec 0%,#e8eaf6 50%,#e0f7fa 100%)}
+  .start-emoji{font-size:clamp(50px,12vw,80px);animation:bounce 1.5s infinite}
+  .start-title{font-size:clamp(44px,10vw,72px);font-weight:bold;background:linear-gradient(135deg,#ff6b6b,#ffd93d,#6bcb77,#4d96ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:14px;text-align:center;padding-right:14px}
+  .start-subtitle{font-size:clamp(12px,2vw,17px);color:#aaa;letter-spacing:2px;text-align:center;padding:0 20px;margin-top:-8px}
+  .back-btn{position:absolute;top:10px;left:12px;font-size:clamp(36px,7vw,52px);cursor:pointer;z-index:20;touch-action:manipulation;line-height:1;color:#555;text-decoration:none;-webkit-tap-highlight-color:transparent}
+  .back-btn:active{opacity:.5}
+  .play-btn{background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:#fff;border:none;border-radius:50px;padding:16px 54px;font-size:clamp(18px,3.5vw,28px);font-weight:bold;cursor:pointer;box-shadow:0 8px 25px rgba(238,90,36,.4);transition:transform .15s;font-family:inherit;touch-action:manipulation;margin-top:4px}
+  .play-btn:active{transform:scale(.95)}
+
+  /* ===== Game Screen ===== */
+  .game-screen{display:none;flex-direction:column;height:100%;gap:8px}
+  .game-screen.active{display:flex}
+  .header{display:flex;flex-direction:row;justify-content:space-between;align-items:center;flex-shrink:0;padding:6px 0;gap:8px;flex-wrap:wrap}
+  .header-right{display:flex;align-items:center;gap:12px}
+  .header .level-text{font-size:clamp(16px,4vw,20px);font-weight:700;color:#5a3e1b}
+  .progress-dots{display:flex;flex-direction:row;gap:5px}
+  .progress-dot{width:12px;height:12px;border-radius:50%;background:#ddd;transition:background .2s ease}
+  .progress-dot.active{background:#ffd93d}
+
+  /* toggle mode-switch：难度 简单/进阶 */
+  .toggle-wrap{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .toggle-label{font-size:clamp(12px,2vw,15px);color:#999;white-space:nowrap;font-weight:500;transition:color .3s}
+  .toggle-label.active{font-weight:600}
+  .mode-switch .toggle-slider{background:#3498db}
+  .mode-switch .toggle-switch input:checked + .toggle-slider{background:#ff6b6b}
+  .mode-switch .toggle-label:first-child.active{color:#3498db}
+  .mode-switch .toggle-label:last-child.active{color:#ff6b6b}
+  .toggle-switch{position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0;cursor:pointer}
+  .toggle-switch input{opacity:0;width:0;height:0}
+  .toggle-slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#ccc;border-radius:24px;transition:.3s}
+  .toggle-slider:before{content:"";position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+  .toggle-switch input:checked + .toggle-slider:before{transform:translateX(20px)}
+
+  .game-hint{font-size:clamp(11px,1.8vw,15px);color:#999;white-space:nowrap;text-align:center;padding:2px 0;flex-shrink:0}
+
+  /* ===== Sequence Area ===== */
+  .sequence-area{display:flex;justify-content:center;flex-shrink:0;padding:2px 0}
+  .sequence-grid{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:clamp(3px,1vw,10px);width:100%;max-width:100%}
+  .cell{flex:0 1 72px;width:72px;height:auto;aspect-ratio:1/1;min-width:0;display:flex;align-items:center;justify-content:center;border-radius:12px;position:relative}
+  .cell.fixed{background:#fff;border:3px solid #000;box-shadow:0 3px 8px rgba(0,0,0,.12);animation:popIn .25s backwards}
+  .cell.space{border:3px dashed #bbb;background:rgba(255,255,255,.45);cursor:pointer;touch-action:manipulation;transition:border-color .2s,background .2s}
+  .cell.space .space-plus{font-size:clamp(14px,3.5vw,30px);color:#bbb;pointer-events:none}
+  .cell.space.highlight{border-color:#ff6b6b;border-style:solid;background:#fff0f0;animation:pulse 1s infinite}
+  .cell.space.drag-over{border-color:#6bcb77;background:rgba(107,203,119,.18)}
+
+  /* 卡片（源、已知格、拖入一致） */
+  .card{
+    display:flex;align-items:center;justify-content:center;
+    background:#fff;border:3px solid #000;border-radius:14px;
+    box-shadow:0 3px 8px rgba(0,0,0,.12);
+    width:100%;height:100%;min-width:0;min-height:0;
+  }
+  /* 题目区（含已放入空格的图案）：黑色边框，内部图案随格子缩放 */
+  .cell .card .emoji{font-size:clamp(14px,4.2vw,48px)}
+  .cell .card .shape{width:62%;height:62%}
+  .card .shape, .card .emoji{display:block;flex-shrink:0}
+  .card .emoji{font-size:clamp(36px,7vw,60px);line-height:1}
+  .card .shape{width:clamp(34px,6.5vw,56px);height:clamp(34px,6.5vw,56px)}
+  .shape.square-blue{background:#339af0;border-radius:5px;border:2px solid #1c7ed6}
+  .shape.circle-yellow{background:#ffd43b;border-radius:50%;border:2px solid #fab005}
+  .shape.triangle-lightred{background:#ff8a80;border-radius:4px;border:2px solid #ef5350;clip-path:polygon(50% 0,100% 100%,0 100%)}
+
+  /* source 备选区：与题目区间距加大，黄色边框区分 */
+  .source-area{display:flex;justify-content:center;align-items:center;gap:clamp(12px,4vw,24px);flex-shrink:0;padding:6px 0;margin-top:clamp(36px,8vh,72px)}
+  .source-area .card.icon{width:clamp(66px,13vw,92px);height:clamp(66px,13vw,92px);cursor:grab;touch-action:none;transition:transform .15s,box-shadow .15s;border:3px solid #ffc107}
+  .source-area .card.icon:active{transform:scale(.92)}
+  .source-area .card.icon.selected{outline:4px solid #ff8f00;transform:scale(1.1);box-shadow:0 6px 18px rgba(255,193,7,.5)}
+  .drop-item{animation:popIn .2s ease;cursor:pointer;touch-action:manipulation}
+  .drop-item:active{transform:scale(.85);opacity:.6}
+
+  /* ghost */
+  .drag-ghost{position:fixed;z-index:1000;pointer-events:none;transform:translate(-50%,-50%) scale(1.12);box-shadow:0 12px 32px rgba(0,0,0,.3)}
+  .drag-ghost .card{width:clamp(66px,13vw,92px);height:clamp(66px,13vw,92px);border:3px solid #ffc107}
+  .drag-ghost .shape{width:clamp(36px,7vw,60px);height:clamp(36px,7vw,60px)}
+  .drag-ghost .emoji{font-size:clamp(40px,8vw,64px);line-height:1}
+
+  /* ===== Button Row ===== */
+  .button-row{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:clamp(40px,12vw,120px);flex-shrink:0;padding:4px 0;margin-top:auto}
+  .confirm-btn{width:clamp(100px,22vw,144px);height:clamp(56px,12vw,80px);padding:0 8px;border:none;border-radius:42px;background:linear-gradient(135deg,#51cf66,#2b8a3e);color:#fff;font-size:clamp(26px,6vw,42px);font-weight:900;cursor:pointer;box-shadow:0 4px 15px rgba(43,138,62,0.4);transition:all .15s ease;display:flex;align-items:center;justify-content:center;gap:4px;flex-shrink:0;white-space:nowrap;line-height:1;touch-action:manipulation;font-family:inherit}
+  .confirm-btn:active{transform:scale(.92)}
+  .reset-btn{width:clamp(100px,22vw,144px);height:clamp(56px,12vw,80px);padding:0 8px;border:none;border-radius:42px;background:#adb5bd;color:#fff;font-size:clamp(26px,6vw,42px);font-weight:900;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,0.15);transition:all .15s ease;display:flex;align-items:center;justify-content:center;gap:4px;flex-shrink:0;white-space:nowrap;line-height:1;touch-action:manipulation;font-family:inherit}
+  .reset-btn:active{background:#868e96;transform:scale(.92)}
+  .confirm-btn.shake{animation:shake .4s ease}
+
+  /* ===== Level Complete Overlay ===== */
+  .level-complete-overlay{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.3);animation:fadeIn .3s ease}
+  .level-complete-overlay.show{display:flex}
+  .level-complete-box{background:#fff;border-radius:28px;padding:32px 40px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.2);animation:scaleIn .3s ease}
+  .level-complete-box .check{font-size:64px}
+  .level-complete-box .text{font-size:24px;font-weight:700;color:#2b8a3e;margin-top:8px}
+
+  /* ===== Game Complete ===== */
+  .game-complete{display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;position:fixed;inset:0;z-index:2000;background:linear-gradient(135deg,#fff9c4,#fff3e0,#e8f5e9);animation:fadeIn .6s ease}
+  .game-complete.show{display:flex}
+  .game-complete .victory-thumbsup{font-size:clamp(60px,16vw,100px);animation:thumbsBounce 1s infinite}
+  .game-complete .victory-text{font-size:clamp(34px,8vw,54px);font-weight:900;color:#ff6b6b;text-shadow:2px 2px 0 #ffd93d;letter-spacing:6px}
+  .game-complete .victory-sub{font-size:clamp(16px,3vw,24px);color:#888;font-weight:500}
+  .game-complete .replay-btn{margin-top:12px;padding:14px 44px;border:none;border-radius:50px;background:linear-gradient(135deg,#6bcb77,#2d9e3f);color:#fff;font-size:clamp(18px,3vw,24px);font-weight:800;cursor:pointer;box-shadow:0 8px 25px rgba(43,158,63,.4);transition:transform .15s;touch-action:manipulation;font-family:inherit}
+  .game-complete .replay-btn:active{transform:scale(.95)}
+  #confetti-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:2001;pointer-events:none}
+  .star-particle{position:fixed;font-size:26px;pointer-events:none;z-index:2002;animation:floatUp 1s ease forwards}
+
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  @keyframes popIn{0%{transform:scale(0);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+  @keyframes scaleIn{from{transform:scale(.5)}to{transform:scale(1)}}
+  @keyframes thumbsBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  @keyframes floatUp{from{transform:translateY(0)scale(1);opacity:1}to{transform:translateY(-180px)scale(.3);opacity:0}}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,107,107,.4)}50%{box-shadow:0 0 0 8px rgba(255,107,107,0)}}
+
+  @media (max-width:480px){
+    .source-area .card.icon{width:clamp(60px,16vw,76px);height:clamp(60px,16vw,76px)}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Start Screen -->
+  <div class="start-screen" id="startScreen">
+    <span class="back-btn" id="backBtn">❮</span>
+    <div class="start-emoji">🧩</div>
+    <div class="start-title">规 律</div>
+    <div class="start-subtitle">观察规律，把正确的图案放进空格里</div>
+    <button class="play-btn" id="playBtn">开始游戏 🎮</button>
+  </div>
+
+  <!-- Game Screen -->
+  <div class="game-screen" id="gameScreen" style="display:none">
+    <div class="header">
+      <div class="level-text">⭐ <span id="levelInfo">第 1 关</span></div>
+      <div class="header-right">
+        <div class="progress-dots" id="progressDots"></div>
+        <div class="toggle-wrap mode-switch">
+          <span class="toggle-label" id="diffLabelSimple">难度：简单</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="diffToggle">
+            <span class="toggle-slider"></span>
+          </label>
+          <span class="toggle-label" id="diffLabelAdv">进阶</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-hint">👆 观察规律，把下面的图案拖到虚线框里</div>
+
+    <div class="sequence-area">
+      <div class="sequence-grid" id="sequenceGrid"></div>
+    </div>
+
+    <div class="source-area" id="sourceArea"></div>
+
+    <div class="button-row">
+      <button class="confirm-btn" id="confirmBtn">✓ 确认</button>
+      <button class="reset-btn" id="resetBtn">↺ 复位</button>
+    </div>
+  </div>
+</div>
+
+<div class="game-complete" id="gameComplete">
+  <div class="victory-thumbsup">👍</div>
+  <div class="victory-text">🎉 你真棒！🎉</div>
+  <div class="victory-sub">🌟 全部通关啦 🌟</div>
+  <button class="replay-btn" id="replayBtn">再玩一次 🔄</button>
+</div>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- Level Complete Overlay -->
+<div class="level-complete-overlay" id="levelCompleteOverlay">
+  <div class="level-complete-box">
+    <div class="check">🎉</div>
+    <div class="text">答对啦！太棒了！</div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  DATA: 图片分组
+// ============================================================
+// 3 元素组
+const GROUPS3 = [
+  { name:'几何图形', items:[{shape:'square-blue'},{shape:'circle-yellow'},{shape:'triangle-lightred'}] },
+  { name:'小动物',   items:[{emoji:'🐰'},{emoji:'🐤'},{emoji:'🐿️'}] },
+  { name:'生活用品', items:[{emoji:'🧦'},{emoji:'🎩'},{emoji:'👓'}] },
+  { name:'数字',     items:[{emoji:'1'},{emoji:'2'},{emoji:'3'}] },
+  { name:'字母',     items:[{emoji:'A'},{emoji:'B'},{emoji:'C'}] },
+];
+// 2 元素组
+const GROUPS2 = [
+  { name:'表情', items:[{emoji:'😊'},{emoji:'✌️'}] },
+  { name:'零食', items:[{emoji:'🍪'},{emoji:'🍬'}] },
+];
+
+// 各模式规律（5关随机抽取，每关不重复）
+const SIMPLE_PATTERNS = ['AB','AAB','ABB','AABB','AAAB'];
+const ADVANCE_PATTERNS = ['ABC','ABBCC','ABAC','AABC','ABCC'];
+const LETTERS = ['A','B','C']; // 字母到元素索引：A=0,B=1,C=2
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function rand(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+
+// ============================================================
+//  AUDIO (Web Audio API)
+// ============================================================
+let audioCtx = null;
+function getAudioCtx(){
+  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  return audioCtx;
+}
+// 错误音效（参照「我们来数数」双正弦波下降）
+function playErrorSound(){
+  try{
+    const c=getAudioCtx(),n=c.currentTime;
+    const o1=c.createOscillator(),g1=c.createGain();
+    o1.connect(g1);g1.connect(c.destination);
+    o1.type='sine';o1.frequency.setValueAtTime(494,n);
+    o1.frequency.exponentialRampToValueAtTime(370,n+0.12);
+    g1.gain.setValueAtTime(0.18,n);g1.gain.exponentialRampToValueAtTime(0.001,n+0.2);
+    o1.start(n);o1.stop(n+0.2);
+    const o2=c.createOscillator(),g2=c.createGain();
+    o2.connect(g2);g2.connect(c.destination);
+    o2.type='sine';o2.frequency.setValueAtTime(330,n+0.15);
+    o2.frequency.exponentialRampToValueAtTime(262,n+0.4);
+    g2.gain.setValueAtTime(0.18,n+0.15);g2.gain.exponentialRampToValueAtTime(0.001,n+0.55);
+    o2.start(n+0.15);o2.stop(n+0.55);
+  }catch(e){}
+}
+// 正确音效（三升正弦波）
+function playCorrectSound(){
+  try{
+    const c=getAudioCtx(),n=c.currentTime;
+    [523,659,784].forEach(function(f,i){
+      const o=c.createOscillator(),g=c.createGain();
+      o.connect(g);g.connect(c.destination);o.type='sine';
+      const t=n+i*0.1;
+      o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.15,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.25);
+      o.start(t);o.stop(t+0.25);
+    });
+  }catch(e){}
+}
+function playFanfare(){
+  try{
+    const c=getAudioCtx(),n=c.currentTime;
+    [523,587,659,784,880,1047].forEach(function(f,i){
+      const o=c.createOscillator(),g=c.createGain();
+      o.connect(g);g.connect(c.destination);o.type='triangle';
+      const t=n+i*0.12;
+      o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.12,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.3);
+      o.start(t);o.stop(t+0.3);
+    });
+  }catch(e){}
+}
+function playDropSound(){
+  try{
+    const c=getAudioCtx(),n=c.currentTime;
+    const o=c.createOscillator(),g=c.createGain();
+    o.connect(g);g.connect(c.destination);o.type='sine';
+    o.frequency.setValueAtTime(880,n);
+    g.gain.setValueAtTime(0.12,n);g.gain.exponentialRampToValueAtTime(0.001,n+0.12);
+    o.start(n);o.stop(n+0.12);
+  }catch(e){}
+}
+function playDeleteSound(){
+  try{
+    const c=getAudioCtx(),n=c.currentTime;
+    const o=c.createOscillator(),g=c.createGain();
+    o.connect(g);g.connect(c.destination);o.type='triangle';
+    o.frequency.setValueAtTime(262,n);
+    o.frequency.exponentialRampToValueAtTime(175,n+0.15);
+    g.gain.setValueAtTime(0.10,n);g.gain.exponentialRampToValueAtTime(0.001,n+0.18);
+    o.start(n);o.stop(n+0.18);
+  }catch(e){}
+}
+function playResetSound(){
+  try{
+    const c=getAudioCtx(),n=c.currentTime;
+    const o=c.createOscillator(),g=c.createGain();
+    o.connect(g);g.connect(c.destination);o.type='sine';
+    o.frequency.setValueAtTime(660,n);
+    o.frequency.exponentialRampToValueAtTime(880,n+0.08);
+    g.gain.setValueAtTime(0.08,n);g.gain.exponentialRampToValueAtTime(0.001,n+0.12);
+    o.start(n);o.stop(n+0.12);
+  }catch(e){}
+}
+// 叮咚提示音（需求10：还剩空格需填充）
+function playDingSound(){
+  try{
+    const c=getAudioCtx(),n=c.currentTime;
+    // 叮（高）
+    const o1=c.createOscillator(),g1=c.createGain();
+    o1.connect(g1);g1.connect(c.destination);o1.type='sine';
+    o1.frequency.setValueAtTime(1200,n);
+    g1.gain.setValueAtTime(0.14,n);g1.gain.exponentialRampToValueAtTime(0.001,n+0.16);
+    o1.start(n);o1.stop(n+0.16);
+    // 咚（低）
+    const o2=c.createOscillator(),g2=c.createGain();
+    o2.connect(g2);g2.connect(c.destination);o2.type='sine';
+    o2.frequency.setValueAtTime(700,n+0.14);
+    g2.gain.setValueAtTime(0.14,n+0.14);g2.gain.exponentialRampToValueAtTime(0.001,n+0.36);
+    o2.start(n+0.14);o2.stop(n+0.36);
+  }catch(e){}
+}
+function playClickSound(){try{var c=getAudioCtx(),n=c.currentTime;var o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type='sine';o.frequency.setValueAtTime(660,n);o.frequency.exponentialRampToValueAtTime(880,n+.06);g.gain.setValueAtTime(.1,n);g.gain.exponentialRampToValueAtTime(.001,n+.1);o.start(n);o.stop(n+.1)}catch(e){}}
+
+// ============================================================
+//  GAME STATE
+// ============================================================
+let mode = 0;            // 0=简单, 1=进阶
+let levels = [];
+let currentLevel = 0;
+let curLevel = null;     // 当前关卡对象
+let spaces = [];         // 4个格子的已填索引 [{filled:null|idx},...]
+let selectedSource = null; // 点击选中的备选图标（降级方案）
+let isCorrect = false;
+let isAnimating = false;
+let dragState = null;
+
+// DOM refs
+const $ = (id)=>document.getElementById(id);
+const levelInfo=$('levelInfo'),progressDots=$('progressDots');
+const sequenceGrid=$('sequenceGrid'),sourceArea=$('sourceArea');
+const confirmBtn=$('confirmBtn'),resetBtn=$('resetBtn');
+const levelOverlay=$('levelCompleteOverlay'),gameComplete=$('gameComplete');
+const diffToggle=$('diffToggle');
+const confettiCanvas=$('confetti-canvas');
+
+// ============================================================
+//  PROGRESS
+// ============================================================
+function initProgressDots(){
+  progressDots.innerHTML='';
+  for(let i=0;i<5;i++){const d=document.createElement('div');d.className='progress-dot'+(i===0?' active':'');progressDots.appendChild(d);}
+}
+function updateProgressDots(li){
+  const dots=progressDots.children;
+  for(let i=0;i<dots.length;i++)dots[i].classList.toggle('active',i<=li);
+}
+initProgressDots();
+
+// ============================================================
+//  LEVEL GENERATION
+// ============================================================
+function pickGroup(elemCount){
+  // 3元素组可用于所有规律；2元素规律也可选3元素组前2个元素
+  const pool3=GROUPS3;
+  if(elemCount===3) return pool3[rand(0,pool3.length-1)];
+  // 2元素规律：随机 2元素组 或 3元素组（取前2）
+  const g2=GROUPS2[rand(0,GROUPS2.length-1)];
+  const g3=pool3[rand(0,pool3.length-1)];
+  return Math.random()<0.5 ? {name:g2.name,items:g2.items.slice(0,2)} : {name:g3.name,items:g3.items.slice(0,2)};
+}
+
+function makeLevel(pattern){
+  const factor=pattern.split('');              // 循环因子，如 ['A','A','B']
+  const factorLen=factor.length;
+  const elemCount=new Set(factor).size;        // 去重元素数（2或3）
+  // 根据循环因子位数决定已给位数范围（需求6）
+  let min,max;
+  if(factorLen<=3){min=5;max=8;}
+  else if(factorLen===4){min=6;max=8;}
+  else {min=7;max=8;}                          // 5位（ABBCC）
+  const shown=rand(min,max);
+  // 展开序列到 shown+4
+  const seq=[];
+  for(let i=0;i<shown+4;i++)seq.push(factor[i%factorLen]);
+  const given=seq.slice(0,shown);              // 已给位（字母占位）
+  const answer=seq.slice(shown,shown+4);       // 4个空格的字母答案
+  // 选组并映射字母->元素索引
+  const group=pickGroup(elemCount);
+  const answerIdx=answer.map(ch=>LETTERS.indexOf(ch)); // 空格应填的元素索引
+  return { pattern, factorLen, elemCount, shown, given, answerIdx, group };
+}
+
+function generateLevels(){
+  const pats=(mode===0?SIMPLE_PATTERNS:ADVANCE_PATTERNS);
+  levels=shuffle(pats).map(makeLevel);
+}
+
+// ============================================================
+//  RENDER
+// ============================================================
+function cardHTML(item){
+  if(item.shape) return '<span class="shape '+item.shape+'"></span>';
+  return '<span class="emoji">'+item.emoji+'</span>';
+}
+function renderCellContent(item){
+  return '<div class="card">'+cardHTML(item)+'</div>';
+}
+
+function setupLevel(){
+  const lvl=levels[currentLevel];
+  curLevel=lvl;
+  isCorrect=false; isAnimating=false;
+  selectedSource=null;
+  spaces=[{filled:null},{filled:null},{filled:null},{filled:null}];
+
+  levelInfo.textContent='第 '+(currentLevel+1)+' 关';
+  updateProgressDots(currentLevel);
+
+  // ---- 序列区：已知格 + 4空格 ----
+  sequenceGrid.innerHTML='';
+  for(let i=0;i<lvl.shown;i++){
+    const cell=document.createElement('div');
+    cell.className='cell fixed';
+    cell.style.animationDelay=(i*0.03)+'s';
+    cell.innerHTML=renderCellContent(lvl.group.items[LETTERS.indexOf(lvl.given[i])]);
+    sequenceGrid.appendChild(cell);
+  }
+  for(let i=0;i<4;i++){
+    const cell=document.createElement('div');
+    cell.className='cell space';
+    cell.dataset.slot=i;
+    const plus=document.createElement('span');
+    plus.className='space-plus';plus.textContent='＋';
+    cell.appendChild(plus);
+    cell.addEventListener('pointerdown',onSpacePointerDown);
+    sequenceGrid.appendChild(cell);
+  }
+
+  // ---- 备选区：该规律所需元素，可复制多次拖拽 ----
+  sourceArea.innerHTML='';
+  for(let i=0;i<lvl.group.items.length;i++){
+    const el=document.createElement('div');
+    el.className='card icon';
+    el.dataset.idx=i;
+    el.innerHTML=cardHTML(lvl.group.items[i]);
+    el.addEventListener('pointerdown',onSourcePointerDown);
+    sourceArea.appendChild(el);
+  }
+}
+
+// ============================================================
+//  DRAG SYSTEM (备选图标 -> 空格)
+// ============================================================
+function getSpaceCell(slot){return sequenceGrid.querySelectorAll('.cell.space')[slot];}
+
+function onSourcePointerDown(e){
+  if(isCorrect||isAnimating)return;
+  e.preventDefault();e.stopPropagation();
+  const el=e.currentTarget;
+  const rect=el.getBoundingClientRect();
+  const ghost=document.createElement('div');
+  ghost.className='drag-ghost';
+  ghost.innerHTML='<div class="card">'+el.innerHTML+'</div>';
+  ghost.style.left=(e.clientX)+'px';
+  ghost.style.top=(e.clientY)+'px';
+  document.body.appendChild(ghost);
+  dragState={el,ghost,startX:e.clientX,startY:e.clientY,moved:false};
+  document.addEventListener('pointermove',onDragMove);
+  document.addEventListener('pointerup',onDragUp);
+}
+function onDragMove(e){
+  if(!dragState)return;
+  e.preventDefault();
+  const dx=e.clientX-dragState.startX,dy=e.clientY-dragState.startY;
+  if(Math.abs(dx)+Math.abs(dy)>10)dragState.moved=true;
+  dragState.ghost.style.left=e.clientX+'px';
+  dragState.ghost.style.top=e.clientY+'px';
+  // 悬停空格高亮
+  clearDragOver();
+  const sc=getSpaceCellFromPoint(e.clientX,e.clientY);
+  if(sc)sc.classList.add('drag-over');
+}
+function getSpaceCellFromPoint(x,y){
+  const cells=sequenceGrid.querySelectorAll('.cell.space');
+  for(let i=0;i<cells.length;i++){
+    const r=cells[i].getBoundingClientRect();
+    if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return cells[i];
+  }
+  return null;
+}
+function clearDragOver(){
+  const cs=sequenceGrid.querySelectorAll('.cell.space.drag-over');
+  for(let i=0;i<cs.length;i++)cs[i].classList.remove('drag-over');
+}
+function onDragUp(e){
+  if(!dragState)return;
+  document.removeEventListener('pointermove',onDragMove);
+  document.removeEventListener('pointerup',onDragUp);
+  const moved=dragState.moved;
+  const idx=parseInt(dragState.el.dataset.idx,10);
+  dragState.ghost.remove();
+  dragState=null;
+  if(!moved){
+    // 短按=点击选中（降级方案：先选图标再点空格）
+    toggleSelectSource(idx);
+    return;
+  }
+  const sc=getSpaceCellFromPoint(e.clientX,e.clientY);
+  if(sc){
+    clearDragOver();
+    placeIntoSlot(parseInt(sc.dataset.slot,10),idx);
+  }
+}
+function toggleSelectSource(idx){
+  if(selectedSource===idx){selectedSource=null;}
+  else{selectedSource=idx;}
+  updateSelectUI();
+}
+function updateSelectUI(){
+  const icons=sourceArea.querySelectorAll('.card.icon');
+  for(let i=0;i<icons.length;i++){
+    icons[i].classList.toggle('selected',i===selectedSource);
+  }
+}
+// 空格被点击：若有选中图标则放入（降级方案）
+function onSpacePointerDown(e){
+  e.preventDefault();e.stopPropagation();
+  if(isCorrect||isAnimating)return;
+  const slot=parseInt(e.currentTarget.dataset.slot,10);
+  if(spaces[slot].filled!==null)return; // 已有内容
+  if(selectedSource!==null){
+    placeIntoSlot(slot,selectedSource);
+  }
+}
+// 放入指定图标到指定空格
+function placeIntoSlot(slot,itemIdx){
+  if(isCorrect||isAnimating)return;
+  if(spaces[slot].filled!==null)return;
+  spaces[slot].filled=itemIdx;
+  const cell=getSpaceCell(slot);
+  cell.innerHTML='';
+  const drop=document.createElement('div');
+  drop.className='card drop-item';
+  drop.innerHTML=cardHTML(curLevel.group.items[itemIdx]);
+  drop.addEventListener('pointerdown',onDropItemPointerDown);
+  cell.appendChild(drop);
+  cell.classList.add('filled');
+  cell.classList.remove('highlight','drag-over');
+  playDropSound();
+}
+// 点击已放的物品：放回/清空该格
+function onDropItemPointerDown(e){
+  e.preventDefault();e.stopPropagation();
+  if(isCorrect||isAnimating)return;
+  const drop=e.currentTarget;
+  const cell=drop.closest('.cell.space');
+  const slot=parseInt(cell.dataset.slot,10);
+  spaces[slot].filled=null;
+  cell.classList.remove('filled');
+  cell.innerHTML='';
+  const plus=document.createElement('span');
+  plus.className='space-plus';plus.textContent='＋';
+  cell.appendChild(plus);
+  playDeleteSound();
+}
+
+// ============================================================
+//  CONFIRM / RESET
+// ============================================================
+confirmBtn.addEventListener('click',onConfirm);
+confirmBtn.addEventListener('pointerdown',(e)=>e.preventDefault());
+resetBtn.addEventListener('click',resetTargetBox);
+resetBtn.addEventListener('pointerdown',(e)=>e.preventDefault());
+
+function resetTargetBox(){
+  if(isAnimating)return;
+  playResetSound();
+  clearSpaces();
+}
+
+function clearSpaces(){
+  spaces=[{filled:null},{filled:null},{filled:null},{filled:null}];
+  const cells=sequenceGrid.querySelectorAll('.cell.space');
+  for(let i=0;i<cells.length;i++){
+    cells[i].classList.remove('filled','highlight','drag-over');
+    cells[i].innerHTML='';
+    const plus=document.createElement('span');
+    plus.className='space-plus';plus.textContent='＋';
+    cells[i].appendChild(plus);
+  }
+  selectedSource=null;
+  updateSelectUI();
+}
+
+function onConfirm(){
+  if(isCorrect||isAnimating)return;
+  // 计算已填数与正确性
+  let filledCount=0,allCorrect=true;
+  for(let i=0;i<4;i++){
+    const s=spaces[i].filled;
+    if(s!==null){
+      filledCount++;
+      if(s!==curLevel.answerIdx[i])allCorrect=false;
+    }
+  }
+  // 规则10：填0~3个且均正确 -> 提示还有空格需填充（叮咚+红高亮剩余）
+  if(allCorrect && filledCount<4){
+    playDingSound();
+    highlightRemainingSpaces();
+    return;
+  }
+  // 全部4格正确 -> 过关
+  if(allCorrect && filledCount===4){
+    isCorrect=true;
+    playCorrectSound();
+    spawnStars();
+    showLevelComplete();
+    return;
+  }
+  // 规则11：有任意错误 -> 全部清空 + 错误音效
+  playErrorSound();
+  confirmBtn.classList.add('shake');
+  setTimeout(()=>confirmBtn.classList.remove('shake'),500);
+  clearSpaces();
+}
+
+function highlightRemainingSpaces(){
+  const cells=sequenceGrid.querySelectorAll('.cell.space');
+  for(let i=0;i<cells.length;i++){
+    const slot=parseInt(cells[i].dataset.slot,10);
+    if(spaces[slot].filled===null){cells[i].classList.add('highlight');}
+  }
+}
+
+function showLevelComplete(){
+  const isLast=(currentLevel+1>=5);
+  if(isLast){
+    showGameComplete();
+  }else{
+    levelOverlay.classList.add('show');
+    setTimeout(()=>{
+      levelOverlay.classList.remove('show');
+      currentLevel++;
+      setupLevel();
+    },600);
+  }
+}
+
+// ============================================================
+//  GAME COMPLETE
+// ============================================================
+function showGameComplete(){
+  isAnimating=true;
+  updateProgressDots(4);
+  setTimeout(()=>{
+    gameComplete.classList.add('show');
+    playFanfare();
+    startConfetti();
+    spawnStars();
+  },400);
+}
+replayBtn.addEventListener('pointerdown',(e)=>e.preventDefault());
+replayBtn.addEventListener('click',()=>{
+  gameComplete.classList.remove('show');
+  stopConfetti();
+  resetGame();
+});
+
+function resetGame(){
+  currentLevel=0;
+  generateLevels();
+  isAnimating=false;
+  setupLevel();
+}
+
+// ============================================================
+//  DIFFICULTY TOGGLE (难度切换 -> 重置回第1关)
+// ============================================================
+function updateModeLabels(){
+  document.getElementById('diffLabelSimple').classList.toggle('active',mode===0);
+  document.getElementById('diffLabelAdv').classList.toggle('active',mode===1);
+}
+diffToggle.addEventListener('change',()=>{
+  mode=diffToggle.checked?1:0;
+  updateModeLabels();
+  if(gameComplete.classList.contains('show')){gameComplete.classList.remove('show');stopConfetti();}
+  resetGame();
+});
+updateModeLabels();
+
+// ============================================================
+//  STARS + CONFETTI
+// ============================================================
+function spawnStars(){
+  ['⭐','🌟','✨','💫','🎉'].forEach(function(em){
+    for(let i=0;i<2;i++){
+      const el=document.createElement('div');
+      el.className='star-particle';el.textContent=em;
+      el.style.left=(20+Math.random()*60)+'%';
+      el.style.top=(20+Math.random()*60)+'%';
+      el.style.fontSize=(18+Math.random()*24)+'px';
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(),1500);
+    }
+  });
+}
+let confettiAnimId=null;
+function startConfetti(){
+  const canvas=confettiCanvas,ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  if(confettiAnimId)cancelAnimationFrame(confettiAnimId);
+  const colors=['#ff6b6b','#ffd43b','#51cf66','#339af0','#cc5de8','#ff922b','#f783ac'];
+  let pieces=[];
+  for(let i=0;i<120;i++)pieces.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height-canvas.height,w:rand(6,12),h:rand(4,8),color:colors[rand(0,colors.length-1)],vx:(Math.random()-0.5)*4,vy:rand(2,6),rot:Math.random()*360,rotSpeed:(Math.random()-0.5)*8});
+  function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    let allDone=true;
+    pieces.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.vy+=0.08;p.rot+=p.rotSpeed;
+      if(p.y<canvas.height+20)allDone=false;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
+    });
+    if(!allDone)confettiAnimId=requestAnimationFrame(animate);
+    else confettiAnimId=null;
+  }
+  animate();
+}
+function stopConfetti(){
+  if(confettiAnimId){cancelAnimationFrame(confettiAnimId);confettiAnimId=null;}
+  const ctx=confettiCanvas.getContext('2d');
+  ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+}
+window.addEventListener('resize',()=>{
+  if(gameComplete.classList.contains('show')){confettiCanvas.width=window.innerWidth;confettiCanvas.height=window.innerHeight;}
+});
+
+// ============================================================
+//  INIT / START
+// ============================================================
+function init(){
+  generateLevels();
+  setupLevel();
+}
+document.getElementById('playBtn').addEventListener('pointerdown',function(){
+  playClickSound();
+  document.getElementById('startScreen').style.display='none';
+  const gs=document.getElementById('gameScreen');
+  gs.style.display='flex';
+  init();
+});
+document.getElementById('backBtn').addEventListener('pointerdown',function(){window.location.href='../../';});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+</script>
+</body>
+</html>
