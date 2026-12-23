@@ -20,8 +20,8 @@
   .start-emoji{font-size:clamp(50px,12vw,80px);animation:bounce 1.5s infinite}
   .start-title{font-size:clamp(44px,10vw,72px);font-weight:bold;background:linear-gradient(135deg,#ff6b6b,#ffd93d,#6bcb77,#4d96ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:14px;text-align:center;padding-right:14px}
   .start-subtitle{font-size:clamp(12px,2vw,17px);color:#aaa;letter-spacing:2px;text-align:center;padding:0 20px;margin-top:-8px}
-  .back-btn{position:absolute;top:10px;left:12px;font-size:clamp(36px,7vw,52px);cursor:pointer;z-index:20;touch-action:manipulation;line-height:1;color:#555;text-decoration:none;-webkit-tap-highlight-color:transparent}
-  .back-btn:active{opacity:.5}
+.portal-back-btn{position:fixed;top:10px;left:12px;z-index:20;display:flex;align-items:center;justify-content:center;width:52px;height:52px;font-size:clamp(36px,7vw,52px);line-height:1;color:#555;text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+.portal-back-btn:active{opacity:.5}
   .play-btn{background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:#fff;border:none;border-radius:50px;padding:16px 54px;font-size:clamp(18px,3.5vw,28px);font-weight:bold;cursor:pointer;box-shadow:0 8px 25px rgba(238,90,36,.4);transition:transform .15s;font-family:inherit;touch-action:manipulation;margin-top:4px}
   .play-btn:active{transform:scale(.95)}
 
@@ -139,7 +139,7 @@
 
   <!-- Start Screen -->
   <div class="start-screen" id="startScreen">
-    <span class="back-btn" id="backBtn">❮</span>
+    <a class="portal-back-btn" href="../../" aria-label="返回游戏门户" title="返回门户">❮</a>
     <div class="start-emoji">🧩</div>
     <div class="start-title">规 律</div>
     <div class="start-subtitle">观察规律，把正确的图案放进空格里</div>
@@ -759,7 +759,6 @@ document.getElementById('playBtn').addEventListener('pointerdown',function(){
   gs.style.display='flex';
   init();
 });
-document.getElementById('backBtn').addEventListener('pointerdown',function(){window.location.href='../../';});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 </script>
 </body>

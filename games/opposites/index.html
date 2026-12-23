@@ -20,7 +20,7 @@
   .screen.active{display:flex}
 
   /* 游戏封面 */
-  .start-screen{flex-direction:column;align-items:center;justify-content:center;gap:24px;animation:fadeIn .6s}
+  .start-screen{position:relative;flex-direction:column;align-items:center;justify-content:center;gap:24px;animation:fadeIn .6s}
   .start-emoji{font-size:clamp(60px,15vw,96px);filter:drop-shadow(0 5px 6px rgba(0,0,0,.12))}
   .start-title{font-size:clamp(46px,10vw,74px);font-weight:900;letter-spacing:12px;padding-left:12px;
     background:linear-gradient(135deg,#ff6b6b,#ffd93d,#6bcb77,#4d96ff);
@@ -156,12 +156,15 @@
     .game-screen.advanced .options-area{height:calc(var(--option-card)*4/3 + 2px)}
     .next-btn{bottom:10px;padding:8px 17px}.start-screen{gap:12px}.start-emoji{font-size:52px}.start-title{font-size:45px}
   }
+.portal-back-btn{position:fixed;top:10px;left:12px;z-index:20;display:flex;align-items:center;justify-content:center;width:52px;height:52px;font-size:clamp(36px,7vw,52px);line-height:1;color:#555;text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+.portal-back-btn:active{opacity:.5}
 </style>
 </head>
 <body>
 <canvas id="confettiCanvas"></canvas>
 <div class="container">
   <section id="startScreen" class="screen start-screen active">
+    <a class="portal-back-btn" href="../../" aria-label="返回游戏门户" title="返回门户">❮</a>
     <div class="start-emoji">🔄</div>
     <div class="start-title">相 反</div>
     <div class="start-subtitle">找出相反的图片</div>

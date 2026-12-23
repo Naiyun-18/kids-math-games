@@ -15,7 +15,7 @@
   }
   .container{width:100%;height:100%;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;padding:8px 14px;position:relative}
 
-  .start-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:24px;animation:fadeIn .8s}
+  .start-screen{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:24px;animation:fadeIn .8s}
   .start-title{font-size:clamp(44px,10vw,72px);font-weight:bold;background:linear-gradient(135deg,#ff6b6b,#ffd93d,#6bcb77,#4d96ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:8px}
   .start-subtitle{font-size:clamp(12px,2vw,17px);color:#aaa;letter-spacing:2px;margin-top:-8px}
   .start-emoji{font-size:clamp(50px,12vw,80px);animation:bounce 1.5s infinite}
@@ -120,15 +120,15 @@
   @keyframes thumbsBounce{0%,100%{transform:scale(1)rotate(0deg)}25%{transform:scale(1.15)rotate(-5deg)}75%{transform:scale(1.15)rotate(5deg)}}
   @keyframes floatUp{from{transform:translateY(0)scale(1);opacity:1}to{transform:translateY(-180px)scale(.3);opacity:0}}
   .star-particle{position:fixed;font-size:26px;pointer-events:none;z-index:50;animation:floatUp 1s ease forwards}
-  .back-btn{position:absolute;top:10px;left:12px;font-size:clamp(36px,7vw,52px);cursor:pointer;z-index:20;touch-action:manipulation;line-height:1;color:#555;text-decoration:none;-webkit-tap-highlight-color:transparent}
-  .back-btn:active{opacity:.5}
+.portal-back-btn{position:fixed;top:10px;left:12px;z-index:20;display:flex;align-items:center;justify-content:center;width:52px;height:52px;font-size:clamp(36px,7vw,52px);line-height:1;color:#555;text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+.portal-back-btn:active{opacity:.5}
 </style>
 </head>
 <body>
 
 <div class="container">
   <div class="start-screen" id="startScreen">
-    <span class="back-btn" id="backBtn">❮</span>
+    <a class="portal-back-btn" href="../../" aria-label="返回游戏门户" title="返回门户">❮</a>
     <div class="start-emoji">🤔</div>
     <div class="start-title">多 和 少</div>
     <div class="start-subtitle">比一比哪边更多？还是更少？点喇叭听题，比比看！</div>
@@ -423,7 +423,6 @@ function startGame(){
 }
 playBtn.addEventListener('pointerdown',function(){playClickSound();startGame()});
 replayBtn.addEventListener('pointerdown',function(){playClickSound();victoryScr.classList.remove('active');confettiOn=false;cctx.clearRect(0,0,canvas.width,canvas.height);if(af)cancelAnimationFrame(af);startGame()});
-$('backBtn').addEventListener('pointerdown',function(){window.location.href='../../'});
 
 // ============================================================
 // INIT MODE LABELS
