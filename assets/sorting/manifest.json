@@ -1,0 +1,660 @@
+{
+  "schema_version": 1,
+  "game": "排序",
+  "source_version": "v10",
+  "source_file": "games/sorting/sorting_game_v10.html",
+  "format": "webp",
+  "set_count": 12,
+  "image_count": 60,
+  "ordering_note": "每组01→05与游戏内部状态0→4一致；正向/反向含义见label_forward与label_reverse。",
+  "sets": {
+    "juice": {
+      "name": "橙汁玻璃杯",
+      "mode_id": "fullempty",
+      "mode_name": "满空（多少）",
+      "label_forward": "空 → 满",
+      "label_reverse": "满 → 空",
+      "files": [
+        {
+          "path": "assets/sorting/juice/01.webp",
+          "state_index": 0,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "561be99d4d753e3cd62238e940f8388e1895cfa4773a6b89e6743bf85ddbec12"
+        },
+        {
+          "path": "assets/sorting/juice/02.webp",
+          "state_index": 1,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "3738cb16d22b5a1ba83d8c3be454cd70c7780130b17a20a4bb80fc0e48e25d1b"
+        },
+        {
+          "path": "assets/sorting/juice/03.webp",
+          "state_index": 2,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "ab96e8427ecfdaf7bea9d6ab2c2565c1035cc3ad4c537a0407ba4c5091bd2445"
+        },
+        {
+          "path": "assets/sorting/juice/04.webp",
+          "state_index": 3,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "b1e607ea10dba615a0c3febc0f2ccb9dd610488a2e6b22857d40268de9cf5830"
+        },
+        {
+          "path": "assets/sorting/juice/05.webp",
+          "state_index": 4,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "6b06bed1b280799ad73cc087f07469e0af9ccbc1ab008e9921307a285fcec7a3"
+        }
+      ]
+    },
+    "jar": {
+      "name": "糖果玻璃罐",
+      "mode_id": "fullempty",
+      "mode_name": "满空（多少）",
+      "label_forward": "空 → 满",
+      "label_reverse": "满 → 空",
+      "files": [
+        {
+          "path": "assets/sorting/jar/01.webp",
+          "state_index": 0,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "ec3e3c60e464b0384e48285330054cbffa6c49adf85f34aab284f22d968e3b45"
+        },
+        {
+          "path": "assets/sorting/jar/02.webp",
+          "state_index": 1,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "fe13d57c23dea0b2a10862ac7c7076985132bb136c0ea522ab05357894a1d40b"
+        },
+        {
+          "path": "assets/sorting/jar/03.webp",
+          "state_index": 2,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "1c7633769f7bd332149406bb779db0fcf68f6e4d5b1a13a0d751f2c1a76f9e3d"
+        },
+        {
+          "path": "assets/sorting/jar/04.webp",
+          "state_index": 3,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "b8c0f16d394187d810885a3107c0e3b41c1ea088b12f33795ad6d36a0cf92865"
+        },
+        {
+          "path": "assets/sorting/jar/05.webp",
+          "state_index": 4,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "c1784d769fc5ac488178ca979c029f2d921929442169da65c0df156fb387c9a6"
+        }
+      ]
+    },
+    "chicks": {
+      "name": "小鸡数量",
+      "mode_id": "fullempty",
+      "mode_name": "满空（多少）",
+      "label_forward": "少 → 多",
+      "label_reverse": "多 → 少",
+      "files": [
+        {
+          "path": "assets/sorting/chicks/01.webp",
+          "state_index": 0,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "735f001971f764c07a4d24fed596b38b45e8325744df8362f229ff9ee2bfa297"
+        },
+        {
+          "path": "assets/sorting/chicks/02.webp",
+          "state_index": 1,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "3cc044e2e74e1868a0cc698e18e6a87175fbee6657c6b017962e9d73c05170ec"
+        },
+        {
+          "path": "assets/sorting/chicks/03.webp",
+          "state_index": 2,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "46215fdcacb3757649053711b78e0bbef9bd8543c387f846d93238c56c37bb8f"
+        },
+        {
+          "path": "assets/sorting/chicks/04.webp",
+          "state_index": 3,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "27d988dd51e22706d72716d955c75ce9f99c46cc745605aa4c9893c794b2435e"
+        },
+        {
+          "path": "assets/sorting/chicks/05.webp",
+          "state_index": 4,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "edf66137e12f0d10a4828f670b0f8c610346cdf4f628767a5e9c5c616f3f1700"
+        }
+      ]
+    },
+    "yellow": {
+      "name": "黄色",
+      "mode_id": "shade",
+      "mode_name": "深浅",
+      "label_forward": "浅 → 深",
+      "label_reverse": "深 → 浅",
+      "files": [
+        {
+          "path": "assets/sorting/yellow/01.webp",
+          "state_index": 0,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "5913bad4c1796bfb14b317a99cfea12159f79f30497970c329b7934e9e91be8a"
+        },
+        {
+          "path": "assets/sorting/yellow/02.webp",
+          "state_index": 1,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "da18dbfcf7cd8e39a3eafd8b07c58baf44cb03cc78572f0a5aafeb5103b4224e"
+        },
+        {
+          "path": "assets/sorting/yellow/03.webp",
+          "state_index": 2,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "ab9182c54ad792460d70075f8fabc7801a7f93bfe2de78233fd4dd46cf39ae3e"
+        },
+        {
+          "path": "assets/sorting/yellow/04.webp",
+          "state_index": 3,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "845e9b50ef2741e41d43e417b37e3c3cde9b0bf0dcc5d13272e4c85b92ca0671"
+        },
+        {
+          "path": "assets/sorting/yellow/05.webp",
+          "state_index": 4,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "94ff7f83098ad819872d883e2c9b587c6cf92e8524e97b6b5d3b4e45ed52466c"
+        }
+      ]
+    },
+    "blue": {
+      "name": "蓝色",
+      "mode_id": "shade",
+      "mode_name": "深浅",
+      "label_forward": "浅 → 深",
+      "label_reverse": "深 → 浅",
+      "files": [
+        {
+          "path": "assets/sorting/blue/01.webp",
+          "state_index": 0,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "020a72df74efbd85e95d675f95ae8441e63902f11185a9c2941f68a8166bff5d"
+        },
+        {
+          "path": "assets/sorting/blue/02.webp",
+          "state_index": 1,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "627920277a629fbe8d0e41487cc6ddcdb24e580ed2f4eeb47e08910c0a8e465f"
+        },
+        {
+          "path": "assets/sorting/blue/03.webp",
+          "state_index": 2,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "716bda313b0af5c6d4da51199bd0f1f4798572535dd7c71800c50a1b1b8ad535"
+        },
+        {
+          "path": "assets/sorting/blue/04.webp",
+          "state_index": 3,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "82775f6d865cc4f088cf83f9b92b80eda72c48f63960a94f832892e0b8c08ce7"
+        },
+        {
+          "path": "assets/sorting/blue/05.webp",
+          "state_index": 4,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "95828478155fba8ce00319bfc5b3e8b321542195135c816d0d9ffdc912211dc5"
+        }
+      ]
+    },
+    "red": {
+      "name": "红色",
+      "mode_id": "shade",
+      "mode_name": "深浅",
+      "label_forward": "浅 → 深",
+      "label_reverse": "深 → 浅",
+      "files": [
+        {
+          "path": "assets/sorting/red/01.webp",
+          "state_index": 0,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "eaa6b23ee7410699f733e9f68941571aa5aa2f145cce4c48a24da229cf72bde2"
+        },
+        {
+          "path": "assets/sorting/red/02.webp",
+          "state_index": 1,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "2c158b95ae80033c207fde571d59f0ccd42f0877d68a99f9dd7daea7c374e3ae"
+        },
+        {
+          "path": "assets/sorting/red/03.webp",
+          "state_index": 2,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "375e4ac2b17c2b9c1965374c31db05e72a28eb43cc4e3faaee7fec58f54af4d3"
+        },
+        {
+          "path": "assets/sorting/red/04.webp",
+          "state_index": 3,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "2116f1c236430bbae8cf72589343c197e3fc28b1d2fffb6e06cf08f599ef11c6"
+        },
+        {
+          "path": "assets/sorting/red/05.webp",
+          "state_index": 4,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "6a94449dd33bca79ac3672e6f272fb65f95961e74c2a21a1cd1d1c67681aca69"
+        }
+      ]
+    },
+    "cake": {
+      "name": "蛋糕",
+      "mode_id": "size",
+      "mode_name": "大小",
+      "label_forward": "小 → 大",
+      "label_reverse": "大 → 小",
+      "files": [
+        {
+          "path": "assets/sorting/cake/01.webp",
+          "state_index": 0,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "dedbd5cb308eef6febdbcd5c2527939afd7624b8bec90a5732d005d15326856b"
+        },
+        {
+          "path": "assets/sorting/cake/02.webp",
+          "state_index": 1,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "bbe78dc5d2901f4751804297499f7053539ba529b37373dc49867571935a24d1"
+        },
+        {
+          "path": "assets/sorting/cake/03.webp",
+          "state_index": 2,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "ef8e97cd32494cfe536ef610de9d1665e8754118406a3ce4d002b0bc96a19067"
+        },
+        {
+          "path": "assets/sorting/cake/04.webp",
+          "state_index": 3,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "49eb82e1e7aa93f2d27281e9c16a56898dbc03ba52073ea4a4c7737a4f0d1da4"
+        },
+        {
+          "path": "assets/sorting/cake/05.webp",
+          "state_index": 4,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "a0c73880a5d5ee9740d149f3dbd2c6f489df7628d88ad0b173fd8238118b2fb2"
+        }
+      ]
+    },
+    "animals": {
+      "name": "动物",
+      "mode_id": "size",
+      "mode_name": "大小",
+      "label_forward": "小 → 大",
+      "label_reverse": "大 → 小",
+      "files": [
+        {
+          "path": "assets/sorting/animals/01.webp",
+          "state_index": 0,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "c0bff227c412873fedb140ddacecb6c73a8d947527eab6639aa3d09ceac2ed4c"
+        },
+        {
+          "path": "assets/sorting/animals/02.webp",
+          "state_index": 1,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "6b09eb4c2eac7a5bec4163e21dd877fc5131103cf2016914e1e323ca27f22081"
+        },
+        {
+          "path": "assets/sorting/animals/03.webp",
+          "state_index": 2,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "8a96209be2da2688cc5cf21f4eb1e55339dcef2c91eb9cacfbc62259fee7fec0"
+        },
+        {
+          "path": "assets/sorting/animals/04.webp",
+          "state_index": 3,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "1be0aaf7714940fad26fed650ce84984d3def2492d16ad31c573a51ae4357b0e"
+        },
+        {
+          "path": "assets/sorting/animals/05.webp",
+          "state_index": 4,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "aa4a86a54affd3c9674e9551e4191f47c2257586bded457cb0882a8df88b4ed8"
+        }
+      ]
+    },
+    "cookie": {
+      "name": "长方形饼干",
+      "mode_id": "size",
+      "mode_name": "大小",
+      "label_forward": "小 → 大",
+      "label_reverse": "大 → 小",
+      "files": [
+        {
+          "path": "assets/sorting/cookie/01.webp",
+          "state_index": 0,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "7b4ecbef3751c6ee070ce88a9c68a0e63519d91322a9c974d375a9f65e4f88cc"
+        },
+        {
+          "path": "assets/sorting/cookie/02.webp",
+          "state_index": 1,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "ead4704f7b8fef63bb5c1ee07792091802f4b663190de2e4627731b134e78515"
+        },
+        {
+          "path": "assets/sorting/cookie/03.webp",
+          "state_index": 2,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "a09a37265ecf9e63aaa7abbe8ba44d304e238e48f156e6e6da00a949fc169fec"
+        },
+        {
+          "path": "assets/sorting/cookie/04.webp",
+          "state_index": 3,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "b4ed4ac4074fee2099a1ce6e84e1098d54db817b1440ff41000b52b94e740185"
+        },
+        {
+          "path": "assets/sorting/cookie/05.webp",
+          "state_index": 4,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "92abdc0b620c5cbed025b12ac9c90f89f3853f81db5cdd198d956ba76fd5d5de"
+        }
+      ]
+    },
+    "book": {
+      "name": "书本厚度",
+      "mode_id": "thicklen",
+      "mode_name": "厚薄/粗细/长短",
+      "label_forward": "薄 → 厚",
+      "label_reverse": "厚 → 薄",
+      "files": [
+        {
+          "path": "assets/sorting/book/01.webp",
+          "state_index": 0,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "68d289bd3fff7f1f98abf7ae054acd208feff819e782ddac7c2a330c1a362231"
+        },
+        {
+          "path": "assets/sorting/book/02.webp",
+          "state_index": 1,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "0adacf1834743503f0247105ba5c6b3c142850511653439805d8fdb3c84c7b97"
+        },
+        {
+          "path": "assets/sorting/book/03.webp",
+          "state_index": 2,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "058c7e51f7182383f2890968421c1256b090e0f9826f19bfcd03030c975740d9"
+        },
+        {
+          "path": "assets/sorting/book/04.webp",
+          "state_index": 3,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "2e84f427b2602153dcdab395ed5c9ca39a4993b1bdbfede0f31b15665b5ed7c8"
+        },
+        {
+          "path": "assets/sorting/book/05.webp",
+          "state_index": 4,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "d5a1aa2fa10067cde2646aab6ed50d2dd23cffee00a1b177054c0db4a52645f2"
+        }
+      ]
+    },
+    "rope": {
+      "name": "绳子长度",
+      "mode_id": "thicklen",
+      "mode_name": "厚薄/粗细/长短",
+      "label_forward": "短 → 长",
+      "label_reverse": "长 → 短",
+      "files": [
+        {
+          "path": "assets/sorting/rope/01.webp",
+          "state_index": 0,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "cff0f2794568c07afc0c74e3a35faab410eb28a217209066cd018a45c9a559b2"
+        },
+        {
+          "path": "assets/sorting/rope/02.webp",
+          "state_index": 1,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "472ff35cc0bbb38393172fd904a7dbe1ba3b1fb640d49ae53746d234178edaa8"
+        },
+        {
+          "path": "assets/sorting/rope/03.webp",
+          "state_index": 2,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "dac57a955031130635871266aba330a21261d17b704f7cd9ab8222dc825ae4de"
+        },
+        {
+          "path": "assets/sorting/rope/04.webp",
+          "state_index": 3,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "cdc4c63d7d3295f76fdbceb7dbe1f3df591b1b1f773ac51b1fece3d8ef682569"
+        },
+        {
+          "path": "assets/sorting/rope/05.webp",
+          "state_index": 4,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "910c732f9911fc104af35316394e6df42dc241e9f6b977822ea2d01764a7772d"
+        }
+      ]
+    },
+    "woodthick": {
+      "name": "木棍粗细",
+      "mode_id": "thicklen",
+      "mode_name": "厚薄/粗细/长短",
+      "label_forward": "细 → 粗",
+      "label_reverse": "粗 → 细",
+      "files": [
+        {
+          "path": "assets/sorting/woodthick/01.webp",
+          "state_index": 0,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "fc28da6e31b8d9abcfbc382ac730440936f03a6881da1b1632af658b420dcd77"
+        },
+        {
+          "path": "assets/sorting/woodthick/02.webp",
+          "state_index": 1,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "b4bce25bc497cdbd9ac1a61dba0c889cfdad122c51bb3236d6d3f5d44de19d0f"
+        },
+        {
+          "path": "assets/sorting/woodthick/03.webp",
+          "state_index": 2,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "1c9c9d36aa0a035fb30d8c68fe96af53823b7c9580938d1722cd91225bb2f75f"
+        },
+        {
+          "path": "assets/sorting/woodthick/04.webp",
+          "state_index": 3,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "94eb0ef662f88b91433d838e20abd85d6423799af49035432789aa434cf59e44"
+        },
+        {
+          "path": "assets/sorting/woodthick/05.webp",
+          "state_index": 4,
+          "dimensions": [
+            512,
+            512
+          ],
+          "sha256": "0ba54a70224beacba49125163919788a770326191c9f42d068741ec9a7808a5c"
+        }
+      ]
+    }
+  }
+}
